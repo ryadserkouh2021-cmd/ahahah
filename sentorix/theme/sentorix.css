@@ -1,0 +1,668 @@
+/* ================================================================
+   SENTORIX — Custom Wazuh SIEM Theme by onlysec
+   Version : 1.0.0
+   Wazuh   : 4.7+ (OpenSearch Dashboards 2.x)
+   GitHub  : https://github.com/YOUR_USERNAME/sentorix
+   ================================================================ */
+
+@import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@400;600;700;900&family=Share+Tech+Mono&family=Rajdhani:wght@300;400;500;600;700&display=swap');
+
+/* ----------------------------------------------------------------
+   VARIABLES
+---------------------------------------------------------------- */
+:root {
+  --sx-void         : #040608;
+  --sx-deep         : #060c11;
+  --sx-panel        : #090f17;
+  --sx-card         : #0c141e;
+  --sx-hover        : #101d2a;
+  --sx-border       : #0d1e30;
+  --sx-border-hi    : #142d45;
+  --sx-accent       : #00c8ff;
+  --sx-accent-dim   : #007aaa;
+  --sx-accent-glow  : rgba(0,200,255,.12);
+  --sx-green        : #00ff88;
+  --sx-green-dim    : rgba(0,255,136,.10);
+  --sx-red          : #ff3355;
+  --sx-red-dim      : rgba(255,51,85,.12);
+  --sx-orange       : #ff8c00;
+  --sx-yellow       : #ffd200;
+  --sx-text         : #bdd8ee;
+  --sx-text-dim     : #4e7290;
+  --sx-text-muted   : #273d52;
+  --sx-mono         : 'Share Tech Mono', 'Courier New', monospace;
+  --sx-display      : 'Orbitron', sans-serif;
+  --sx-body         : 'Rajdhani', 'Segoe UI', sans-serif;
+}
+
+/* ----------------------------------------------------------------
+   GLOBAL BASE
+---------------------------------------------------------------- */
+*,
+*::before,
+*::after {
+  scrollbar-width: thin;
+  scrollbar-color: var(--sx-border-hi) transparent;
+}
+
+::-webkit-scrollbar            { width:5px; height:5px; }
+::-webkit-scrollbar-track      { background:transparent; }
+::-webkit-scrollbar-thumb      { background:var(--sx-border-hi); border-radius:3px; }
+::-webkit-scrollbar-thumb:hover{ background:var(--sx-accent-dim); }
+
+body,
+.euiBody--headerIsFixed,
+html {
+  background:#040608 !important;
+  color:var(--sx-text) !important;
+  font-family:var(--sx-body) !important;
+  font-size:14px !important;
+}
+
+/* scanline overlay */
+body::after {
+  content:'';
+  position:fixed; inset:0; z-index:9990;
+  background:repeating-linear-gradient(
+    0deg, transparent, transparent 2px,
+    rgba(0,0,0,.035) 2px, rgba(0,0,0,.035) 4px
+  );
+  pointer-events:none;
+}
+
+/* ----------------------------------------------------------------
+   HEADER / TOPBAR
+---------------------------------------------------------------- */
+.euiHeader,
+.euiHeader--fixed,
+.euiHeader.euiHeader--dark,
+[class*='wz-menu-wrapper'],
+[class*='wzMenuWrapper'] {
+  background:var(--sx-deep) !important;
+  border-bottom:1px solid var(--sx-border) !important;
+  box-shadow:0 1px 0 var(--sx-border) !important;
+}
+
+/* ── brand ── */
+.euiHeaderLogo,
+.euiHeaderLogo__text,
+[class*='headerLogo'],
+[class*='logo_text'] {
+  font-family:var(--sx-display) !important;
+  font-size:13px !important;
+  font-weight:900 !important;
+  letter-spacing:4px !important;
+  color:#fff !important;
+  text-shadow:0 0 18px var(--sx-accent) !important;
+}
+
+/* ── header links ── */
+.euiHeaderLink,
+.euiHeaderLinks__link,
+.euiHeaderSectionItem button {
+  color:var(--sx-text-dim) !important;
+  font-family:var(--sx-body) !important;
+  font-size:13px !important;
+  letter-spacing:.4px !important;
+  transition:all .18s !important;
+}
+.euiHeaderLink:hover,
+.euiHeaderLinks__link:hover {
+  background:var(--sx-accent-glow) !important;
+  color:var(--sx-accent) !important;
+}
+
+/* ── breadcrumbs ── */
+.euiBreadcrumb a,
+.euiBreadcrumbs a { color:var(--sx-accent-dim) !important; font-family:var(--sx-mono) !important; font-size:11px !important; }
+.euiBreadcrumb--last span { color:var(--sx-text) !important; }
+.euiBreadcrumb+.euiBreadcrumb::before { color:var(--sx-border-hi) !important; }
+
+/* ----------------------------------------------------------------
+   SIDEBAR / LEFT NAV
+---------------------------------------------------------------- */
+.euiNav,
+.euiNavDrawer,
+.euiNavDrawer__flyout,
+nav[class*='euiNavDrawer'],
+[class*='sideNav'],
+[class*='sidenav'],
+[class*='WzMenu'],
+[class*='wz-menu'],
+.wzMenuWrapper,
+.euiNavDrawer__expandButton {
+  background:var(--sx-deep) !important;
+  border-right:1px solid var(--sx-border) !important;
+}
+
+/* nav group items */
+.euiNavDrawerGroup__itemButton,
+.euiListGroupItem__button,
+.euiListGroupItem a {
+  color:var(--sx-text-dim) !important;
+  font-family:var(--sx-body) !important;
+  font-size:13px !important;
+  letter-spacing:.3px !important;
+  border-left:2px solid transparent !important;
+  border-radius:0 !important;
+  transition:all .18s !important;
+}
+.euiNavDrawerGroup__itemButton:hover,
+.euiListGroupItem__button:hover {
+  background:var(--sx-accent-glow) !important;
+  color:var(--sx-text) !important;
+  border-left-color:var(--sx-accent-dim) !important;
+}
+.euiNavDrawerGroup__itemButton--isSelected,
+.euiListGroupItem--isActive .euiListGroupItem__button,
+.euiListGroupItem-isActive .euiListGroupItem__button {
+  background:var(--sx-accent-glow) !important;
+  color:var(--sx-accent) !important;
+  border-left-color:var(--sx-accent) !important;
+  font-weight:600 !important;
+}
+
+/* section labels */
+.euiNavDrawerGroup__title,
+.wzCategoryTitle,
+[class*='categoryTitle'] {
+  font-family:var(--sx-mono) !important;
+  font-size:9px !important;
+  letter-spacing:2.5px !important;
+  color:var(--sx-text-muted) !important;
+  text-transform:uppercase !important;
+}
+
+/* ----------------------------------------------------------------
+   PAGE BACKGROUND & CONTENT
+---------------------------------------------------------------- */
+.euiPage,
+.euiPageBody,
+.euiPageContent,
+.application,
+#app-fixed-viewport,
+[class*='contentWrapper'],
+[class*='appWrapper'] {
+  background:var(--sx-void) !important;
+}
+
+/* ----------------------------------------------------------------
+   PANELS / CARDS
+---------------------------------------------------------------- */
+.euiPanel,
+.euiCard,
+.euiCard__top,
+.euiSplitPanel,
+.euiSplitPanel__inner,
+.euiPageBody__panel {
+  background:var(--sx-card) !important;
+  border:1px solid var(--sx-border) !important;
+  border-radius:4px !important;
+  box-shadow:none !important;
+}
+.euiPanel:hover { border-color:var(--sx-border-hi) !important; }
+
+/* panel titles */
+.euiPanel .euiTitle,
+.euiCard .euiTitle {
+  font-family:var(--sx-display) !important;
+  font-size:11px !important;
+  letter-spacing:2px !important;
+  color:var(--sx-text) !important;
+}
+
+/* ----------------------------------------------------------------
+   TYPOGRAPHY
+---------------------------------------------------------------- */
+h1,h2,h3,h4,h5,h6,
+.euiTitle,
+.euiTitle--xxxsmall,.euiTitle--xxsmall,
+.euiTitle--xsmall,.euiTitle--small,
+.euiTitle--medium,.euiTitle--large,.euiTitle--xlarge {
+  font-family:var(--sx-display) !important;
+  color:var(--sx-text) !important;
+  letter-spacing:1.5px !important;
+}
+
+p,span,div,td,li,
+.euiText,.euiText p,
+.euiBodyText {
+  font-family:var(--sx-body) !important;
+  color:var(--sx-text-dim) !important;
+}
+
+code,.euiCode,.euiCodeBlock,
+.euiCodeBlock__pre,
+[class*='euiCode'] {
+  font-family:var(--sx-mono) !important;
+  background:rgba(0,200,255,.05) !important;
+  color:var(--sx-accent) !important;
+  border:1px solid rgba(0,200,255,.15) !important;
+  border-radius:2px !important;
+}
+
+/* ----------------------------------------------------------------
+   TABLES
+---------------------------------------------------------------- */
+.euiTable { background:transparent !important; }
+
+.euiTableHeaderCell,
+.euiTableHeaderCell button,
+.euiTableHeaderCell .euiTableCellContent {
+  background:var(--sx-panel) !important;
+  font-family:var(--sx-mono) !important;
+  font-size:9px !important;
+  letter-spacing:1.5px !important;
+  color:var(--sx-text-muted) !important;
+  text-transform:uppercase !important;
+  border-bottom:1px solid var(--sx-border) !important;
+}
+.euiTableHeaderCell:hover .euiTableHeaderButton {
+  color:var(--sx-accent) !important;
+}
+
+.euiTableRowCell {
+  border-bottom:1px solid rgba(13,30,48,.6) !important;
+  color:var(--sx-text-dim) !important;
+  font-size:12.5px !important;
+}
+.euiTableRow:hover .euiTableRowCell,
+.euiTableRow--isClickable:hover .euiTableRowCell {
+  background:var(--sx-hover) !important;
+  cursor:pointer;
+}
+.euiTableRow--isSelected .euiTableRowCell {
+  background:rgba(0,200,255,.07) !important;
+}
+
+/* ----------------------------------------------------------------
+   BADGES  (alert severity)
+---------------------------------------------------------------- */
+.euiBadge {
+  font-family:var(--sx-mono) !important;
+  font-size:9px !important;
+  letter-spacing:1px !important;
+  border-radius:2px !important;
+  font-weight:bold !important;
+  text-transform:uppercase !important;
+}
+
+/* critical / danger */
+.euiBadge--danger,
+.euiBadge[style*='BD271E'],
+.euiBadge[style*='bd271e'],
+.euiBadge[style*='rgb(189, 39'],
+.euiBadge[style*='#c0392b'],
+[class*='wzLevel-15'],[class*='wzLevel-14'],[class*='wzLevel-13'] {
+  background:rgba(255,51,85,.15) !important;
+  color:var(--sx-red) !important;
+  border:1px solid rgba(255,51,85,.35) !important;
+  box-shadow:0 0 8px rgba(255,51,85,.15) !important;
+}
+
+/* high */
+.euiBadge--warning,
+[class*='wzLevel-12'],[class*='wzLevel-11'],[class*='wzLevel-10'] {
+  background:rgba(255,140,0,.15) !important;
+  color:var(--sx-orange) !important;
+  border:1px solid rgba(255,140,0,.3) !important;
+}
+
+/* medium */
+.euiBadge--accent,
+[class*='wzLevel-9'],[class*='wzLevel-8'],[class*='wzLevel-7'] {
+  background:rgba(255,210,0,.12) !important;
+  color:var(--sx-yellow) !important;
+  border:1px solid rgba(255,210,0,.25) !important;
+}
+
+/* low / info */
+.euiBadge--primary,
+.euiBadge--default,
+[class*='wzLevel-6'],[class*='wzLevel-5'],
+[class*='wzLevel-4'],[class*='wzLevel-3'],[class*='wzLevel-2'],[class*='wzLevel-1'] {
+  background:rgba(0,200,255,.1) !important;
+  color:var(--sx-accent) !important;
+  border:1px solid rgba(0,200,255,.2) !important;
+}
+
+/* success */
+.euiBadge--success {
+  background:rgba(0,255,136,.1) !important;
+  color:var(--sx-green) !important;
+  border:1px solid rgba(0,255,136,.2) !important;
+}
+
+/* ----------------------------------------------------------------
+   BUTTONS
+---------------------------------------------------------------- */
+.euiButton--primary,
+.euiButton.euiButton--primary {
+  background:var(--sx-accent-dim) !important;
+  color:#fff !important;
+  border:1px solid var(--sx-accent) !important;
+  font-family:var(--sx-body) !important;
+  font-weight:600 !important;
+  letter-spacing:1px !important;
+  border-radius:3px !important;
+  box-shadow:0 0 14px rgba(0,200,255,.2) !important;
+  transition:all .2s !important;
+}
+.euiButton--primary:hover {
+  background:var(--sx-accent) !important;
+  box-shadow:0 0 22px rgba(0,200,255,.4) !important;
+  transform:translateY(-1px) !important;
+}
+
+.euiButton--danger {
+  background:rgba(255,51,85,.15) !important;
+  color:var(--sx-red) !important;
+  border:1px solid var(--sx-red) !important;
+}
+
+.euiButtonEmpty,
+.euiButton--empty {
+  color:var(--sx-accent-dim) !important;
+  font-family:var(--sx-body) !important;
+}
+.euiButtonEmpty:hover { background:var(--sx-accent-glow) !important; color:var(--sx-accent) !important; }
+
+/* icon buttons */
+.euiButtonIcon { color:var(--sx-text-dim) !important; transition:all .18s !important; }
+.euiButtonIcon:hover { color:var(--sx-accent) !important; background:var(--sx-accent-glow) !important; }
+
+/* ----------------------------------------------------------------
+   FORMS
+---------------------------------------------------------------- */
+.euiFieldText,.euiFieldSearch,.euiFieldNumber,
+.euiSelect,.euiTextArea,
+.euiComboBox__input input,
+.euiSuperDatePicker__prettyFormatLink {
+  background:var(--sx-panel) !important;
+  border:1px solid var(--sx-border) !important;
+  color:var(--sx-text) !important;
+  border-radius:3px !important;
+  font-family:var(--sx-mono) !important;
+  font-size:12px !important;
+  transition:border-color .18s, box-shadow .18s !important;
+}
+.euiFieldText:focus,.euiFieldSearch:focus,
+.euiFieldNumber:focus,.euiSelect:focus,.euiTextArea:focus,
+.euiComboBox-isOpen .euiComboBox__inputWrap {
+  border-color:var(--sx-accent) !important;
+  box-shadow:0 0 0 1px var(--sx-accent), 0 0 12px rgba(0,200,255,.12) !important;
+  background:var(--sx-card) !important;
+  outline:none !important;
+}
+
+.euiFormLabel,.euiFormRow__label {
+  font-family:var(--sx-mono) !important;
+  font-size:9px !important;
+  letter-spacing:1.5px !important;
+  color:var(--sx-text-muted) !important;
+  text-transform:uppercase !important;
+}
+
+.euiFormHelpText { font-family:var(--sx-body) !important; color:var(--sx-text-muted) !important; font-size:11px !important; }
+
+/* combo box */
+.euiComboBoxOption,.euiContextMenuItem {
+  background:var(--sx-card) !important;
+  color:var(--sx-text-dim) !important;
+  font-family:var(--sx-body) !important;
+}
+.euiComboBoxOption:hover,.euiContextMenuItem:hover {
+  background:var(--sx-hover) !important;
+  color:var(--sx-text) !important;
+}
+.euiComboBox__listbox,.euiContextMenuPanel,.euiPopover__panel {
+  background:var(--sx-card) !important;
+  border:1px solid var(--sx-border-hi) !important;
+}
+
+/* ----------------------------------------------------------------
+   TABS
+---------------------------------------------------------------- */
+.euiTabs { border-bottom:1px solid var(--sx-border) !important; }
+.euiTab {
+  background:transparent !important;
+  border-bottom:2px solid transparent !important;
+  color:var(--sx-text-dim) !important;
+  font-family:var(--sx-body) !important;
+  font-size:13px !important;
+  letter-spacing:.4px !important;
+  transition:all .18s !important;
+}
+.euiTab:hover { color:var(--sx-text) !important; background:var(--sx-accent-glow) !important; }
+.euiTab.euiTab-isSelected,.euiTab--selected {
+  color:var(--sx-accent) !important;
+  border-bottom-color:var(--sx-accent) !important;
+  font-weight:600 !important;
+}
+
+/* ----------------------------------------------------------------
+   FILTERS / QUERY BAR
+---------------------------------------------------------------- */
+.globalQueryBar,.kbnQueryBar,.osdQueryBar,
+.euiSearchBar,.euiSuggest {
+  background:var(--sx-panel) !important;
+  border:1px solid var(--sx-border) !important;
+  border-radius:4px !important;
+}
+.globalQueryBar:focus-within,.osdQueryBar:focus-within {
+  border-color:var(--sx-accent) !important;
+  box-shadow:0 0 0 1px var(--sx-accent), 0 0 16px rgba(0,200,255,.1) !important;
+}
+
+.euiFilterButton { color:var(--sx-text-dim) !important; font-family:var(--sx-body) !important; }
+.euiFilterButton:hover { color:var(--sx-accent) !important; background:var(--sx-accent-glow) !important; }
+.euiFilterButton-hasActiveFilters { color:var(--sx-accent) !important; border-bottom:2px solid var(--sx-accent) !important; }
+
+/* date picker */
+.euiSuperDatePicker,.euiDatePickerRange,
+.superDatePickerToggleQuickMenuButton,
+.euiSuperDatePickerRecentlyUsed {
+  background:var(--sx-panel) !important;
+  border-color:var(--sx-border) !important;
+  color:var(--sx-text) !important;
+  font-family:var(--sx-mono) !important;
+}
+
+/* ----------------------------------------------------------------
+   MODALS / FLYOUTS / OVERLAYS
+---------------------------------------------------------------- */
+.euiModal,.euiFlyout {
+  background:var(--sx-card) !important;
+  border:1px solid var(--sx-border-hi) !important;
+  box-shadow:0 0 60px rgba(0,0,0,.9), 0 0 2px rgba(0,200,255,.2) !important;
+}
+.euiModal__header,.euiFlyoutHeader {
+  background:var(--sx-panel) !important;
+  border-bottom:1px solid var(--sx-border) !important;
+}
+.euiModal__footer,.euiFlyoutFooter {
+  background:var(--sx-panel) !important;
+  border-top:1px solid var(--sx-border) !important;
+}
+.euiOverlayMask {
+  background:rgba(2,5,8,.88) !important;
+  backdrop-filter:blur(3px) !important;
+}
+
+/* ----------------------------------------------------------------
+   TOOLTIPS
+---------------------------------------------------------------- */
+.euiToolTip {
+  background:var(--sx-panel) !important;
+  border:1px solid var(--sx-border-hi) !important;
+  color:var(--sx-text) !important;
+  font-family:var(--sx-mono) !important;
+  font-size:11px !important;
+  box-shadow:0 4px 20px rgba(0,0,0,.6) !important;
+}
+.euiToolTip__arrow { border-color:var(--sx-border-hi) !important; }
+
+/* ----------------------------------------------------------------
+   PAGINATION
+---------------------------------------------------------------- */
+.euiPaginationButton {
+  background:var(--sx-panel) !important;
+  color:var(--sx-text-dim) !important;
+  border:1px solid var(--sx-border) !important;
+  font-family:var(--sx-mono) !important;
+  border-radius:3px !important;
+  transition:all .18s !important;
+}
+.euiPaginationButton:hover { background:var(--sx-hover) !important; border-color:var(--sx-accent-dim) !important; color:var(--sx-accent) !important; }
+.euiPaginationButton-isActive {
+  background:var(--sx-accent-glow) !important;
+  border-color:var(--sx-accent) !important;
+  color:var(--sx-accent) !important;
+}
+
+/* ----------------------------------------------------------------
+   ACCORDIONS / COLLAPSIBLES
+---------------------------------------------------------------- */
+.euiAccordion__button { color:var(--sx-text-dim) !important; font-family:var(--sx-body) !important; transition:all .18s !important; }
+.euiAccordion__button:hover { color:var(--sx-accent) !important; }
+.euiAccordion__iconWrapper { color:var(--sx-accent-dim) !important; }
+
+/* ----------------------------------------------------------------
+   PROGRESS / GAUGES
+---------------------------------------------------------------- */
+.euiProgress {
+  background:var(--sx-border) !important;
+  border-radius:2px !important;
+  height:4px !important;
+}
+.euiProgress__value {
+  background:linear-gradient(to right, var(--sx-accent-dim), var(--sx-accent)) !important;
+  box-shadow:0 0 8px rgba(0,200,255,.3) !important;
+  border-radius:2px !important;
+}
+.euiProgress__value--danger  { background:linear-gradient(to right,#991830,var(--sx-red)) !important; }
+.euiProgress__value--warning { background:linear-gradient(to right,#7a4500,var(--sx-orange)) !important; }
+.euiProgress__value--success { background:linear-gradient(to right,#00804a,var(--sx-green)) !important; }
+
+/* ----------------------------------------------------------------
+   STAT / KPI NUMBERS  (Wazuh overview cards)
+---------------------------------------------------------------- */
+[class*='statNumber'],
+[class*='StatNumber'],
+[class*='kpi__value'],
+[class*='wzStat'],
+.wzKpiCard__value {
+  font-family:var(--sx-display) !important;
+  color:var(--sx-accent) !important;
+  letter-spacing:1px !important;
+}
+
+/* ----------------------------------------------------------------
+   CHARTS & VISUALIZATIONS
+---------------------------------------------------------------- */
+.visChart,.visWrapper,
+.vis-editor,.visEditor,
+.osdChart,.kbnChart {
+  background:var(--sx-card) !important;
+}
+.visLegend__item,.visLegendItem__label {
+  color:var(--sx-text-dim) !important;
+  font-family:var(--sx-mono) !important;
+  font-size:11px !important;
+}
+/* elastic charts axis labels */
+.echAxis__label { fill:var(--sx-text-muted) !important; font-family:var(--sx-mono) !important; font-size:10px !important; }
+.echAxis__gridLine { stroke:var(--sx-border) !important; }
+
+/* ----------------------------------------------------------------
+   LOADING STATES
+---------------------------------------------------------------- */
+.euiLoadingSpinner {
+  border-color:var(--sx-border-hi) var(--sx-border-hi) var(--sx-accent-dim) var(--sx-accent) !important;
+}
+.euiLoadingContent__singleLine,
+.euiSkeleton,.euiSkeletonText {
+  background:linear-gradient(90deg, var(--sx-panel) 25%, var(--sx-hover) 50%, var(--sx-panel) 75%) !important;
+  background-size:200% 100% !important;
+  animation:skeletonPulse 1.5s ease infinite !important;
+}
+@keyframes skeletonPulse { 0%{background-position:200%} 100%{background-position:-200%} }
+
+/* ----------------------------------------------------------------
+   BOTTOM BAR / STATUS
+---------------------------------------------------------------- */
+.euiBottomBar {
+  background:var(--sx-deep) !important;
+  border-top:1px solid var(--sx-border) !important;
+}
+
+/* ----------------------------------------------------------------
+   WAZUH-SPECIFIC COMPONENTS
+---------------------------------------------------------------- */
+/* Overview cards */
+.wzOverviewCard,.wz-overview-card,
+[class*='overviewCard'],[class*='OverviewCard'] {
+  background:var(--sx-card) !important;
+  border:1px solid var(--sx-border) !important;
+  border-radius:4px !important;
+  transition:border-color .2s !important;
+}
+[class*='overviewCard']:hover,[class*='OverviewCard']:hover {
+  border-color:var(--sx-accent-dim) !important;
+  box-shadow:0 0 20px rgba(0,200,255,.08) !important;
+}
+
+/* Agent status indicators */
+[class*='agentStatus--active'],[class*='status--active'],
+.euiHealth--success { color:var(--sx-green) !important; }
+[class*='agentStatus--disconnected'],[class*='status--disconnected'],
+.euiHealth--danger  { color:var(--sx-red) !important; }
+[class*='agentStatus--pending'],
+.euiHealth--warning { color:var(--sx-orange) !important; }
+.euiHealth--subdued { color:var(--sx-text-muted) !important; }
+
+/* Health dot override */
+.euiHealth .euiHealth__indicator { box-shadow:0 0 6px currentColor !important; }
+
+/* Wazuh rule level colors */
+.wzLevelBadge[data-level="15"],.wzLevelBadge[data-level="14"],.wzLevelBadge[data-level="13"] { background:rgba(255,51,85,.15) !important; color:var(--sx-red) !important; border-color:rgba(255,51,85,.35) !important; }
+.wzLevelBadge[data-level="12"],.wzLevelBadge[data-level="11"],.wzLevelBadge[data-level="10"] { background:rgba(255,140,0,.15) !important; color:var(--sx-orange) !important; border-color:rgba(255,140,0,.3) !important; }
+.wzLevelBadge[data-level="9"] ,.wzLevelBadge[data-level="8"] ,.wzLevelBadge[data-level="7"]  { background:rgba(255,210,0,.12) !important; color:var(--sx-yellow) !important; border-color:rgba(255,210,0,.25) !important; }
+
+/* Compliance framework tags */
+[class*='complianceTag'],[class*='mitre'],[class*='tacticsTag'] {
+  font-family:var(--sx-mono) !important;
+  font-size:9px !important;
+  letter-spacing:1px !important;
+  background:rgba(0,200,255,.08) !important;
+  color:var(--sx-accent) !important;
+  border:1px solid rgba(0,200,255,.2) !important;
+  border-radius:2px !important;
+}
+
+/* ----------------------------------------------------------------
+   ANIMATIONS
+---------------------------------------------------------------- */
+@keyframes sx-glow-pulse {
+  0%,100%{ box-shadow:0 0 4px rgba(0,200,255,.2); }
+  50%    { box-shadow:0 0 14px rgba(0,200,255,.5); }
+}
+@keyframes sx-dot-pulse {
+  0%,100%{ opacity:1; }
+  50%    { opacity:.3; }
+}
+
+.euiHealth--success .euiHealth__indicator { animation:sx-dot-pulse 2.2s ease infinite !important; }
+.euiBadge--danger   { animation:sx-glow-pulse 2.5s ease infinite !important; }
+
+/* ----------------------------------------------------------------
+   RESPONSIVE
+---------------------------------------------------------------- */
+@media (max-width:768px) {
+  .euiNavDrawer { width:190px !important; }
+  h1.euiTitle   { font-size:13px !important; }
+}
+
+/* ================================================================
+   END — SENTORIX v1.0.0 by onlysec
+================================================================ */
