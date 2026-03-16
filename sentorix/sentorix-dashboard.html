@@ -1,0 +1,1569 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sentorix — by onlysec</title>
+<link href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Orbitron:wght@400;600;700;900&family=Rajdhani:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg-void: #040608;
+    --bg-deep: #070c10;
+    --bg-panel: #0a1018;
+    --bg-card: #0d1520;
+    --bg-hover: #111d2a;
+    --border: #0e2033;
+    --border-bright: #163045;
+    --accent: #00c8ff;
+    --accent-dim: #007aaa;
+    --accent-glow: rgba(0, 200, 255, 0.15);
+    --accent-glow-strong: rgba(0, 200, 255, 0.35);
+    --green: #00ff88;
+    --green-dim: rgba(0,255,136,0.12);
+    --red: #ff3c5e;
+    --red-dim: rgba(255,60,94,0.12);
+    --orange: #ff8c00;
+    --orange-dim: rgba(255,140,0,0.12);
+    --yellow: #ffd700;
+    --text-primary: #c8dff0;
+    --text-secondary: #5a7a90;
+    --text-muted: #2e4a60;
+    --mono: 'Share Tech Mono', monospace;
+    --display: 'Orbitron', sans-serif;
+    --body: 'Rajdhani', sans-serif;
+  }
+
+  * { margin:0; padding:0; box-sizing:border-box; }
+
+  body {
+    background: var(--bg-void);
+    color: var(--text-primary);
+    font-family: var(--body);
+    font-size: 14px;
+    overflow-x: hidden;
+    min-height: 100vh;
+  }
+
+  /* Scanline overlay */
+  body::before {
+    content:'';
+    position: fixed;
+    inset:0;
+    background: repeating-linear-gradient(
+      0deg,
+      transparent,
+      transparent 2px,
+      rgba(0,0,0,0.06) 2px,
+      rgba(0,0,0,0.06) 4px
+    );
+    pointer-events:none;
+    z-index:9999;
+  }
+
+  /* Sidebar */
+  .sidebar {
+    position: fixed;
+    left:0; top:0; bottom:0;
+    width: 220px;
+    background: var(--bg-deep);
+    border-right: 1px solid var(--border);
+    display: flex;
+    flex-direction: column;
+    z-index: 100;
+    padding-bottom: 20px;
+  }
+
+  .logo-area {
+    padding: 24px 20px 20px;
+    border-bottom: 1px solid var(--border);
+    position: relative;
+  }
+
+  .logo-top {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 4px;
+  }
+
+  .logo-icon {
+    width: 36px;
+    height: 36px;
+    position: relative;
+    flex-shrink: 0;
+  }
+
+  .logo-icon svg {
+    width: 36px;
+    height: 36px;
+    filter: drop-shadow(0 0 8px var(--accent));
+  }
+
+  .logo-name {
+    font-family: var(--display);
+    font-size: 18px;
+    font-weight: 900;
+    letter-spacing: 3px;
+    color: #fff;
+    text-shadow: 0 0 20px var(--accent), 0 0 40px rgba(0,200,255,0.3);
+  }
+
+  .logo-sub {
+    font-family: var(--mono);
+    font-size: 9px;
+    color: var(--accent-dim);
+    letter-spacing: 2px;
+    padding-left: 46px;
+    opacity: 0.8;
+  }
+
+  .status-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    background: var(--green-dim);
+    border: 1px solid rgba(0,255,136,0.25);
+    border-radius: 3px;
+    padding: 2px 7px;
+    font-family: var(--mono);
+    font-size: 9px;
+    color: var(--green);
+    letter-spacing: 1px;
+    margin-top: 8px;
+  }
+
+  .status-dot {
+    width: 5px; height: 5px;
+    border-radius: 50%;
+    background: var(--green);
+    box-shadow: 0 0 6px var(--green);
+    animation: pulse 2s infinite;
+  }
+
+  @keyframes pulse {
+    0%,100% { opacity:1; }
+    50% { opacity:0.4; }
+  }
+
+  nav {
+    flex:1;
+    padding: 16px 0;
+    overflow-y: auto;
+  }
+
+  nav::-webkit-scrollbar { width:3px; }
+  nav::-webkit-scrollbar-track { background: transparent; }
+  nav::-webkit-scrollbar-thumb { background: var(--border-bright); border-radius:2px; }
+
+  .nav-section {
+    margin-bottom: 8px;
+  }
+
+  .nav-label {
+    font-family: var(--mono);
+    font-size: 9px;
+    letter-spacing: 2px;
+    color: var(--text-muted);
+    padding: 10px 20px 4px;
+    text-transform: uppercase;
+  }
+
+  .nav-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 9px 20px;
+    cursor: pointer;
+    transition: all 0.2s;
+    position: relative;
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--text-secondary);
+    letter-spacing: 0.5px;
+    border-left: 2px solid transparent;
+  }
+
+  .nav-item:hover {
+    background: var(--accent-glow);
+    color: var(--text-primary);
+    border-left-color: var(--accent-dim);
+  }
+
+  .nav-item.active {
+    background: var(--accent-glow);
+    color: var(--accent);
+    border-left-color: var(--accent);
+  }
+
+  .nav-item.active::before {
+    content:'';
+    position:absolute;
+    right:0; top:0; bottom:0;
+    width:1px;
+    background: linear-gradient(to bottom, transparent, var(--accent), transparent);
+  }
+
+  .nav-icon {
+    width:16px; height:16px;
+    flex-shrink:0;
+    opacity:0.7;
+  }
+  .nav-item.active .nav-icon, .nav-item:hover .nav-icon { opacity:1; }
+
+  .nav-badge {
+    margin-left: auto;
+    background: var(--red);
+    color: #fff;
+    font-family: var(--mono);
+    font-size: 9px;
+    padding: 1px 5px;
+    border-radius: 2px;
+    min-width: 18px;
+    text-align: center;
+  }
+
+  .nav-badge.orange { background: var(--orange); }
+  .nav-badge.accent { background: var(--accent-dim); }
+
+  .sidebar-bottom {
+    border-top: 1px solid var(--border);
+    padding: 16px 20px;
+  }
+
+  .agent-count {
+    font-family: var(--mono);
+    font-size: 10px;
+    color: var(--text-secondary);
+    margin-bottom: 8px;
+  }
+
+  .agent-bar {
+    height: 3px;
+    background: var(--border-bright);
+    border-radius: 2px;
+    overflow: hidden;
+  }
+
+  .agent-bar-fill {
+    height: 100%;
+    width: 72%;
+    background: linear-gradient(to right, var(--accent-dim), var(--accent));
+    border-radius: 2px;
+    box-shadow: 0 0 8px var(--accent);
+  }
+
+  /* Main layout */
+  .main {
+    margin-left: 220px;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+  }
+
+  /* Topbar */
+  .topbar {
+    height: 56px;
+    background: var(--bg-deep);
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    padding: 0 24px;
+    gap: 16px;
+    position: sticky;
+    top:0;
+    z-index:50;
+  }
+
+  .topbar-title {
+    font-family: var(--display);
+    font-size: 11px;
+    letter-spacing: 3px;
+    color: var(--text-secondary);
+    text-transform: uppercase;
+  }
+
+  .topbar-sep { width:1px; height:20px; background: var(--border-bright); }
+
+  .breadcrumb {
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--text-muted);
+  }
+
+  .breadcrumb span { color: var(--accent); }
+
+  .topbar-right {
+    margin-left: auto;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .time-display {
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--text-secondary);
+    letter-spacing: 1px;
+  }
+
+  .time-display strong {
+    color: var(--accent);
+    font-size: 13px;
+  }
+
+  .topbar-btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 32px;
+    height: 32px;
+    border: 1px solid var(--border-bright);
+    border-radius: 4px;
+    background: var(--bg-card);
+    cursor: pointer;
+    color: var(--text-secondary);
+    transition: all 0.2s;
+    position: relative;
+  }
+
+  .topbar-btn:hover {
+    border-color: var(--accent-dim);
+    color: var(--accent);
+    box-shadow: 0 0 10px var(--accent-glow);
+  }
+
+  .notif-dot {
+    position: absolute;
+    top: 5px; right: 5px;
+    width: 6px; height: 6px;
+    border-radius: 50%;
+    background: var(--red);
+    box-shadow: 0 0 6px var(--red);
+  }
+
+  .avatar {
+    width: 32px; height: 32px;
+    border-radius: 4px;
+    background: linear-gradient(135deg, #0a2a40, #0e4060);
+    border: 1px solid var(--accent-dim);
+    display: flex; align-items: center; justify-content: center;
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--accent);
+    cursor: pointer;
+    font-weight:bold;
+  }
+
+  /* Content area */
+  .content {
+    flex:1;
+    padding: 24px;
+    background: var(--bg-void);
+  }
+
+  /* Stat cards row */
+  .stats-row {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 12px;
+    margin-bottom: 20px;
+  }
+
+  .stat-card {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    padding: 16px;
+    position: relative;
+    overflow: hidden;
+    transition: all 0.25s;
+    cursor: default;
+  }
+
+  .stat-card::before {
+    content:'';
+    position:absolute;
+    top:0; left:0; right:0;
+    height:2px;
+    background: linear-gradient(to right, transparent, var(--card-color, var(--accent)), transparent);
+  }
+
+  .stat-card::after {
+    content:'';
+    position:absolute;
+    bottom:0; right:0;
+    width:80px; height:80px;
+    background: radial-gradient(circle, var(--card-glow, var(--accent-glow)) 0%, transparent 70%);
+    pointer-events:none;
+  }
+
+  .stat-card:hover {
+    border-color: var(--border-bright);
+    transform: translateY(-1px);
+  }
+
+  .stat-label {
+    font-family: var(--mono);
+    font-size: 10px;
+    letter-spacing: 1.5px;
+    color: var(--text-muted);
+    margin-bottom: 8px;
+    text-transform: uppercase;
+  }
+
+  .stat-value {
+    font-family: var(--display);
+    font-size: 28px;
+    font-weight: 700;
+    letter-spacing: 1px;
+    line-height: 1;
+    margin-bottom: 6px;
+  }
+
+  .stat-delta {
+    font-family: var(--mono);
+    font-size: 10px;
+    color: var(--text-muted);
+  }
+
+  .stat-delta.up { color: var(--green); }
+  .stat-delta.down { color: var(--red); }
+
+  /* Grid layout */
+  .grid-2 {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+    margin-bottom: 16px;
+  }
+
+  .grid-3 {
+    display: grid;
+    grid-template-columns: 2fr 1fr;
+    gap: 16px;
+    margin-bottom: 16px;
+  }
+
+  .panel {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    overflow: hidden;
+  }
+
+  .panel-header {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 14px 16px;
+    border-bottom: 1px solid var(--border);
+    background: var(--bg-panel);
+  }
+
+  .panel-title {
+    font-family: var(--display);
+    font-size: 10px;
+    letter-spacing: 2.5px;
+    color: var(--text-secondary);
+    text-transform: uppercase;
+    flex:1;
+  }
+
+  .panel-tag {
+    font-family: var(--mono);
+    font-size: 9px;
+    padding: 2px 7px;
+    border-radius: 2px;
+    letter-spacing:1px;
+  }
+
+  .panel-tag.live {
+    background: var(--green-dim);
+    border: 1px solid rgba(0,255,136,0.2);
+    color: var(--green);
+  }
+
+  .panel-tag.accent {
+    background: var(--accent-glow);
+    border: 1px solid rgba(0,200,255,0.2);
+    color: var(--accent);
+  }
+
+  .panel-body { padding: 16px; }
+
+  /* Chart area */
+  .chart-area {
+    height: 160px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .chart-svg {
+    width:100%;
+    height:100%;
+  }
+
+  /* Alert table */
+  .alert-table {
+    width:100%;
+    border-collapse: collapse;
+  }
+
+  .alert-table th {
+    font-family: var(--mono);
+    font-size: 9px;
+    letter-spacing: 1.5px;
+    color: var(--text-muted);
+    text-align: left;
+    padding: 0 12px 10px;
+    text-transform: uppercase;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .alert-table td {
+    padding: 10px 12px;
+    border-bottom: 1px solid rgba(14,32,51,0.6);
+    font-size: 12px;
+    vertical-align: middle;
+  }
+
+  .alert-table tr:last-child td { border-bottom: none; }
+
+  .alert-table tr:hover td {
+    background: var(--bg-hover);
+  }
+
+  .sev-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 2px 7px;
+    border-radius: 2px;
+    font-family: var(--mono);
+    font-size: 9px;
+    letter-spacing: 1px;
+    font-weight: bold;
+  }
+
+  .sev-critical { background: rgba(255,60,94,0.15); color: var(--red); border: 1px solid rgba(255,60,94,0.3); }
+  .sev-high { background: rgba(255,140,0,0.15); color: var(--orange); border: 1px solid rgba(255,140,0,0.3); }
+  .sev-medium { background: rgba(255,215,0,0.12); color: var(--yellow); border: 1px solid rgba(255,215,0,0.25); }
+  .sev-low { background: rgba(0,200,255,0.1); color: var(--accent); border: 1px solid rgba(0,200,255,0.2); }
+
+  .rule-id {
+    font-family: var(--mono);
+    font-size: 10px;
+    color: var(--accent-dim);
+  }
+
+  .agent-name {
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--text-primary);
+  }
+
+  .ts {
+    font-family: var(--mono);
+    font-size: 10px;
+    color: var(--text-muted);
+    white-space: nowrap;
+  }
+
+  /* Threat map */
+  .threat-map {
+    position: relative;
+    height: 200px;
+    background: var(--bg-panel);
+    overflow: hidden;
+  }
+
+  .map-svg {
+    width:100%; height:100%;
+    opacity: 0.4;
+  }
+
+  .map-dot {
+    position: absolute;
+    border-radius: 50%;
+    transform: translate(-50%, -50%);
+  }
+
+  .map-dot::before {
+    content:'';
+    position:absolute;
+    inset:-6px;
+    border-radius:50%;
+    border: 1px solid currentColor;
+    opacity:0.4;
+    animation: radar 2s ease-out infinite;
+  }
+
+  @keyframes radar {
+    0% { transform: scale(0); opacity:0.6; }
+    100% { transform: scale(2); opacity:0; }
+  }
+
+  /* Gauge */
+  .gauge-row {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .gauge-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .gauge-label {
+    font-family: var(--mono);
+    font-size: 10px;
+    color: var(--text-secondary);
+    width: 90px;
+    flex-shrink:0;
+    letter-spacing: 0.5px;
+  }
+
+  .gauge-track {
+    flex:1;
+    height: 6px;
+    background: var(--border);
+    border-radius: 3px;
+    overflow: hidden;
+    position: relative;
+  }
+
+  .gauge-fill {
+    height:100%;
+    border-radius:3px;
+    position:relative;
+  }
+
+  .gauge-fill::after {
+    content:'';
+    position:absolute;
+    right:0; top:50%;
+    transform: translateY(-50%);
+    width:10px; height:10px;
+    border-radius:50%;
+    background: inherit;
+    filter: brightness(1.5);
+    box-shadow: 0 0 8px currentColor;
+  }
+
+  .gauge-val {
+    font-family: var(--mono);
+    font-size: 10px;
+    width: 32px;
+    text-align: right;
+    flex-shrink:0;
+  }
+
+  /* Agent list */
+  .agent-list { display:flex; flex-direction:column; gap:8px; }
+
+  .agent-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 12px;
+    background: var(--bg-panel);
+    border: 1px solid var(--border);
+    border-radius: 3px;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+
+  .agent-item:hover {
+    border-color: var(--border-bright);
+    background: var(--bg-hover);
+  }
+
+  .agent-status-dot {
+    width: 7px; height: 7px;
+    border-radius: 50%;
+    flex-shrink:0;
+  }
+
+  .dot-online { background: var(--green); box-shadow: 0 0 6px var(--green); }
+  .dot-offline { background: var(--text-muted); }
+  .dot-warning { background: var(--orange); box-shadow: 0 0 6px var(--orange); animation: pulse 2s infinite; }
+
+  .agent-info { flex:1; min-width:0; }
+  .agent-hostname {
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--text-primary);
+    margin-bottom:2px;
+    overflow:hidden;
+    text-overflow:ellipsis;
+    white-space:nowrap;
+  }
+  .agent-meta {
+    font-family: var(--mono);
+    font-size: 9px;
+    color: var(--text-muted);
+    letter-spacing:0.5px;
+  }
+
+  .agent-alerts {
+    font-family: var(--display);
+    font-size: 13px;
+    font-weight:700;
+    text-align:right;
+  }
+
+  /* Terminal log */
+  .terminal {
+    background: #020a0f;
+    border: 1px solid var(--border);
+    border-radius:3px;
+    padding: 12px;
+    height: 160px;
+    overflow-y: auto;
+    font-family: var(--mono);
+    font-size: 10px;
+    line-height: 1.8;
+  }
+
+  .terminal::-webkit-scrollbar { width:3px; }
+  .terminal::-webkit-scrollbar-track { background: transparent; }
+  .terminal::-webkit-scrollbar-thumb { background: var(--border-bright); }
+
+  .log-line { display: flex; gap: 10px; }
+  .log-ts { color: var(--text-muted); flex-shrink:0; }
+  .log-level { flex-shrink:0; width:45px; }
+  .log-msg { color: var(--text-secondary); word-break:break-all; }
+  .ll-crit { color: var(--red); }
+  .ll-warn { color: var(--orange); }
+  .ll-info { color: var(--accent); }
+  .ll-ok { color: var(--green); }
+
+  /* Mini sparkline bars */
+  .sparkbars {
+    display:flex;
+    align-items:flex-end;
+    gap:3px;
+    height:50px;
+  }
+
+  .spark-bar {
+    flex:1;
+    border-radius:1px 1px 0 0;
+    background: var(--accent-dim);
+    opacity:0.6;
+    transition: opacity 0.2s;
+    min-height:3px;
+  }
+
+  .spark-bar.high { background: var(--red); opacity:0.8; }
+  .spark-bar:hover { opacity:1; }
+
+  /* Pie-like donut rings */
+  .donut-wrap {
+    display:flex;
+    align-items:center;
+    gap:16px;
+    padding:16px;
+  }
+
+  .donut-svg { flex-shrink:0; }
+
+  .donut-legend {
+    flex:1;
+    display:flex;
+    flex-direction:column;
+    gap:8px;
+  }
+
+  .legend-item {
+    display:flex;
+    align-items:center;
+    gap:8px;
+    font-size:12px;
+  }
+
+  .legend-dot {
+    width:8px; height:8px;
+    border-radius:50%;
+    flex-shrink:0;
+  }
+
+  .legend-name { flex:1; color: var(--text-secondary); }
+  .legend-val {
+    font-family: var(--mono);
+    font-size:11px;
+    color: var(--text-primary);
+  }
+
+  /* Corner decoration */
+  .corner-tl {
+    position:absolute;
+    top:0; left:0;
+    width:20px; height:20px;
+    border-top:2px solid var(--accent);
+    border-left:2px solid var(--accent);
+    border-radius:2px 0 0 0;
+    pointer-events:none;
+  }
+
+  .corner-br {
+    position:absolute;
+    bottom:0; right:0;
+    width:20px; height:20px;
+    border-bottom:2px solid var(--accent);
+    border-right:2px solid var(--accent);
+    border-radius:0 0 2px 0;
+    pointer-events:none;
+  }
+
+  /* Animated entrance */
+  @keyframes fadeSlide {
+    from { opacity:0; transform:translateY(8px); }
+    to   { opacity:1; transform:translateY(0); }
+  }
+
+  .stat-card { animation: fadeSlide 0.4s ease both; }
+  .stat-card:nth-child(1) { animation-delay:0.05s; }
+  .stat-card:nth-child(2) { animation-delay:0.10s; }
+  .stat-card:nth-child(3) { animation-delay:0.15s; }
+  .stat-card:nth-child(4) { animation-delay:0.20s; }
+  .stat-card:nth-child(5) { animation-delay:0.25s; }
+
+  .panel { animation: fadeSlide 0.5s ease both; }
+
+  /* Scrollbar */
+  ::-webkit-scrollbar { width:4px; height:4px; }
+  ::-webkit-scrollbar-track { background:transparent; }
+  ::-webkit-scrollbar-thumb { background:var(--border-bright); border-radius:2px; }
+
+  /* Ticker */
+  .ticker-wrap {
+    background: var(--bg-deep);
+    border-top: 1px solid var(--border);
+    border-bottom: 1px solid var(--border);
+    overflow: hidden;
+    height: 28px;
+    display:flex;
+    align-items:center;
+    margin-bottom: 20px;
+    position: relative;
+  }
+
+  .ticker-label {
+    position:absolute;
+    left:0;
+    background: var(--bg-deep);
+    border-right: 1px solid var(--border);
+    padding: 0 12px;
+    font-family: var(--mono);
+    font-size:9px;
+    color: var(--accent);
+    letter-spacing:2px;
+    height:100%;
+    display:flex;
+    align-items:center;
+    z-index:2;
+  }
+
+  .ticker-track {
+    display:flex;
+    gap:0;
+    padding-left:100px;
+    animation: ticker 30s linear infinite;
+    white-space:nowrap;
+  }
+
+  @keyframes ticker {
+    from { transform: translateX(0); }
+    to { transform: translateX(-50%); }
+  }
+
+  .ticker-item {
+    font-family: var(--mono);
+    font-size: 10px;
+    padding: 0 24px;
+    border-right: 1px solid var(--border);
+    color: var(--text-secondary);
+    display:flex;
+    align-items:center;
+    gap:6px;
+    height:28px;
+  }
+
+  .ticker-item .ti-dot { width:5px; height:5px; border-radius:50%; flex-shrink:0; }
+
+  /* Top attack types */
+  .atk-row {
+    display:flex;
+    flex-direction:column;
+    gap:10px;
+    padding:14px 16px;
+  }
+
+  .atk-item {
+    display:flex;
+    align-items:center;
+    gap:10px;
+  }
+
+  .atk-name {
+    font-size:12px;
+    color:var(--text-secondary);
+    width:130px;
+    flex-shrink:0;
+    overflow:hidden;
+    text-overflow:ellipsis;
+    white-space:nowrap;
+  }
+
+  .atk-track {
+    flex:1;
+    height:4px;
+    background:var(--border);
+    border-radius:2px;
+    overflow:hidden;
+  }
+
+  .atk-fill {
+    height:100%;
+    border-radius:2px;
+  }
+
+  .atk-count {
+    font-family:var(--mono);
+    font-size:10px;
+    color:var(--text-muted);
+    width:38px;
+    text-align:right;
+  }
+
+  /* Response grid */
+  .resp-grid {
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:10px;
+    padding:14px 16px;
+  }
+
+  .resp-card {
+    background:var(--bg-panel);
+    border:1px solid var(--border);
+    border-radius:3px;
+    padding:12px;
+    position:relative;
+    cursor:pointer;
+    transition:all 0.2s;
+  }
+
+  .resp-card:hover {
+    border-color:var(--border-bright);
+    background:var(--bg-hover);
+  }
+
+  .resp-card-icon {
+    font-size:18px;
+    margin-bottom:6px;
+  }
+
+  .resp-card-name {
+    font-family:var(--display);
+    font-size:9px;
+    letter-spacing:1.5px;
+    color:var(--text-secondary);
+    margin-bottom:4px;
+  }
+
+  .resp-card-desc {
+    font-size:11px;
+    color:var(--text-muted);
+    line-height:1.4;
+  }
+
+  /* Cluster bottom row */
+  .bottom-row {
+    display:grid;
+    grid-template-columns:1.2fr 1fr 1fr;
+    gap:16px;
+    margin-bottom:16px;
+  }
+
+</style>
+</head>
+<body>
+
+<!-- SIDEBAR -->
+<aside class="sidebar">
+  <div class="logo-area">
+    <div class="logo-top">
+      <div class="logo-icon">
+        <svg viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <polygon points="18,2 34,10 34,26 18,34 2,26 2,10" fill="none" stroke="#00c8ff" stroke-width="1.5"/>
+          <polygon points="18,7 29,13 29,23 18,29 7,23 7,13" fill="none" stroke="#00c8ff" stroke-width="0.8" opacity="0.4"/>
+          <circle cx="18" cy="18" r="5" fill="#00c8ff" opacity="0.2"/>
+          <circle cx="18" cy="18" r="2.5" fill="#00c8ff"/>
+          <line x1="18" y1="2" x2="18" y2="7" stroke="#00c8ff" stroke-width="1.5"/>
+          <line x1="18" y1="29" x2="18" y2="34" stroke="#00c8ff" stroke-width="1.5"/>
+          <line x1="2" y1="10" x2="7" y2="13" stroke="#00c8ff" stroke-width="1.5"/>
+          <line x1="29" y1="23" x2="34" y2="26" stroke="#00c8ff" stroke-width="1.5"/>
+          <line x1="34" y1="10" x2="29" y2="13" stroke="#00c8ff" stroke-width="1.5"/>
+          <line x1="7" y1="23" x2="2" y2="26" stroke="#00c8ff" stroke-width="1.5"/>
+        </svg>
+      </div>
+      <div class="logo-name">SENTORIX</div>
+    </div>
+    <div class="logo-sub">BY ONLYSEC</div>
+    <div class="status-badge">
+      <div class="status-dot"></div>
+      SYSTEM OPERATIONAL
+    </div>
+  </div>
+
+  <nav>
+    <div class="nav-section">
+      <div class="nav-label">Core</div>
+      <div class="nav-item active">
+        <svg class="nav-icon" viewBox="0 0 16 16" fill="currentColor"><rect x="1" y="1" width="6" height="6" rx="1"/><rect x="9" y="1" width="6" height="6" rx="1"/><rect x="1" y="9" width="6" height="6" rx="1"/><rect x="9" y="9" width="6" height="6" rx="1"/></svg>
+        Overview
+      </div>
+      <div class="nav-item">
+        <svg class="nav-icon" viewBox="0 0 16 16" fill="currentColor"><path d="M8 1L1 4v4c0 4 3 6.5 7 8 4-1.5 7-4 7-8V4L8 1z"/></svg>
+        Threat Intel
+        <span class="nav-badge">12</span>
+      </div>
+      <div class="nav-item">
+        <svg class="nav-icon" viewBox="0 0 16 16" fill="currentColor"><circle cx="8" cy="8" r="7" stroke="currentColor" stroke-width="1.5" fill="none"/><line x1="8" y1="4" x2="8" y2="8.5" stroke="currentColor" stroke-width="1.5"/><line x1="8" y1="8.5" x2="11" y2="11" stroke="currentColor" stroke-width="1.5"/></svg>
+        Alerts
+        <span class="nav-badge orange">47</span>
+      </div>
+    </div>
+
+    <div class="nav-section">
+      <div class="nav-label">Detection</div>
+      <div class="nav-item">
+        <svg class="nav-icon" viewBox="0 0 16 16" fill="currentColor"><path d="M1 12h14M1 8h14M1 4h14" stroke="currentColor" stroke-width="1.5" fill="none"/></svg>
+        Events Log
+      </div>
+      <div class="nav-item">
+        <svg class="nav-icon" viewBox="0 0 16 16" fill="currentColor"><circle cx="7" cy="7" r="5" stroke="currentColor" stroke-width="1.5" fill="none"/><line x1="10.5" y1="10.5" x2="14" y2="14" stroke="currentColor" stroke-width="1.5"/></svg>
+        Vulnerability
+        <span class="nav-badge accent">3</span>
+      </div>
+      <div class="nav-item">
+        <svg class="nav-icon" viewBox="0 0 16 16" fill="currentColor"><rect x="2" y="2" width="12" height="12" rx="1" stroke="currentColor" stroke-width="1.5" fill="none"/><path d="M5 8h6M8 5v6" stroke="currentColor" stroke-width="1.5"/></svg>
+        MITRE ATT&CK
+      </div>
+      <div class="nav-item">
+        <svg class="nav-icon" viewBox="0 0 16 16" fill="currentColor"><path d="M3 13V7l5-5 5 5v6H9V9H7v4H3z" stroke="currentColor" stroke-width="1.2" fill="none"/></svg>
+        Endpoints
+      </div>
+    </div>
+
+    <div class="nav-section">
+      <div class="nav-label">Compliance</div>
+      <div class="nav-item">
+        <svg class="nav-icon" viewBox="0 0 16 16" fill="currentColor"><path d="M4 2h8l2 3v9H2V5L4 2z" stroke="currentColor" stroke-width="1.2" fill="none"/><path d="M5 8h6M5 11h4" stroke="currentColor" stroke-width="1.2"/></svg>
+        PCI DSS
+      </div>
+      <div class="nav-item">
+        <svg class="nav-icon" viewBox="0 0 16 16" fill="currentColor"><rect x="3" y="4" width="10" height="9" rx="1" stroke="currentColor" stroke-width="1.2" fill="none"/><path d="M11 4V3a3 3 0 00-6 0v1" stroke="currentColor" stroke-width="1.2"/></svg>
+        HIPAA / GDPR
+      </div>
+    </div>
+
+    <div class="nav-section">
+      <div class="nav-label">Response</div>
+      <div class="nav-item">
+        <svg class="nav-icon" viewBox="0 0 16 16" fill="currentColor"><path d="M2 8h4l2-6 2 12 2-8h2" stroke="currentColor" stroke-width="1.5" fill="none" stroke-linecap="round"/></svg>
+        Playbooks
+      </div>
+      <div class="nav-item">
+        <svg class="nav-icon" viewBox="0 0 16 16" fill="currentColor"><circle cx="8" cy="4" r="2" stroke="currentColor" stroke-width="1.2" fill="none"/><circle cx="3" cy="12" r="2" stroke="currentColor" stroke-width="1.2" fill="none"/><circle cx="13" cy="12" r="2" stroke="currentColor" stroke-width="1.2" fill="none"/><path d="M8 6v3M8 9l-3 1M8 9l3 1" stroke="currentColor" stroke-width="1.2"/></svg>
+        Integrations
+      </div>
+    </div>
+
+    <div class="nav-section">
+      <div class="nav-label">Admin</div>
+      <div class="nav-item">
+        <svg class="nav-icon" viewBox="0 0 16 16" fill="currentColor"><circle cx="8" cy="8" r="2.5" stroke="currentColor" stroke-width="1.2" fill="none"/><path d="M8 1v2M8 13v2M1 8h2M13 8h2M3 3l1.4 1.4M11.6 11.6L13 13M3 13l1.4-1.4M11.6 4.4L13 3" stroke="currentColor" stroke-width="1.2"/></svg>
+        Settings
+      </div>
+    </div>
+  </nav>
+
+  <div class="sidebar-bottom">
+    <div class="agent-count">AGENTS: <strong style="color:var(--accent)">127</strong> / 175 online</div>
+    <div class="agent-bar"><div class="agent-bar-fill"></div></div>
+  </div>
+</aside>
+
+<!-- MAIN -->
+<div class="main">
+  <!-- Topbar -->
+  <header class="topbar">
+    <div class="topbar-title">Sentorix</div>
+    <div class="topbar-sep"></div>
+    <div class="breadcrumb">/ <span>Security Overview</span></div>
+    <div class="topbar-right">
+      <div class="time-display">
+        <strong id="clock">00:00:00</strong> UTC
+        &nbsp;|&nbsp; 2025-01-15
+      </div>
+      <div class="topbar-btn">
+        <svg width="14" height="14" viewBox="0 0 16 16" fill="currentColor"><path d="M8 1C4.13 1 1 4.13 1 8s3.13 7 7 7 7-3.13 7-7-3.13-7-7-7zm0 2c.55 0 1 .45 1 1s-.45 1-1 1-1-.45-1-1 .45-1 1-1zm1 9H7V7h2v5z"/></svg>
+      </div>
+      <div class="topbar-btn" style="position:relative">
+        <svg width="14" height="14" viewBox="0 0 16 16" fill="currentColor"><path d="M8 1a5 5 0 00-5 5v3L1 11h14l-2-2V6a5 5 0 00-5-5zM6 13a2 2 0 004 0H6z"/></svg>
+        <div class="notif-dot"></div>
+      </div>
+      <div class="avatar">AS</div>
+    </div>
+  </header>
+
+  <div class="content">
+
+    <!-- Ticker -->
+    <div class="ticker-wrap">
+      <div class="ticker-label">LIVE</div>
+      <div class="ticker-track">
+        <div class="ticker-item"><div class="ti-dot" style="background:var(--red)"></div>CVE-2024-1234 — Critical RCE in OpenSSH patched on 3 agents</div>
+        <div class="ticker-item"><div class="ti-dot" style="background:var(--orange)"></div>Brute-force detected on WEB-PROD-02 — 847 attempts in 60s</div>
+        <div class="ticker-item"><div class="ti-dot" style="background:var(--green)"></div>Agent DB-SERVER-01 reconnected after 4min outage</div>
+        <div class="ticker-item"><div class="ti-dot" style="background:var(--yellow)"></div>Lateral movement detected: 10.0.1.54 → 10.0.1.88</div>
+        <div class="ticker-item"><div class="ti-dot" style="background:var(--accent)"></div>PCI DSS compliance scan completed — 94.2% pass rate</div>
+        <div class="ticker-item"><div class="ti-dot" style="background:var(--red)"></div>Rootkit signature detected on WORKSTATION-44</div>
+        <!-- Duplicate for seamless scroll -->
+        <div class="ticker-item"><div class="ti-dot" style="background:var(--red)"></div>CVE-2024-1234 — Critical RCE in OpenSSH patched on 3 agents</div>
+        <div class="ticker-item"><div class="ti-dot" style="background:var(--orange)"></div>Brute-force detected on WEB-PROD-02 — 847 attempts in 60s</div>
+        <div class="ticker-item"><div class="ti-dot" style="background:var(--green)"></div>Agent DB-SERVER-01 reconnected after 4min outage</div>
+        <div class="ticker-item"><div class="ti-dot" style="background:var(--yellow)"></div>Lateral movement detected: 10.0.1.54 → 10.0.1.88</div>
+        <div class="ticker-item"><div class="ti-dot" style="background:var(--accent)"></div>PCI DSS compliance scan completed — 94.2% pass rate</div>
+        <div class="ticker-item"><div class="ti-dot" style="background:var(--red)"></div>Rootkit signature detected on WORKSTATION-44</div>
+      </div>
+    </div>
+
+    <!-- Stats Row -->
+    <div class="stats-row">
+      <div class="stat-card" style="--card-color:var(--red); --card-glow:rgba(255,60,94,0.1)">
+        <div class="stat-label">Critical Alerts</div>
+        <div class="stat-value" style="color:var(--red)">24</div>
+        <div class="stat-delta up">↑ 8 since 1h ago</div>
+      </div>
+      <div class="stat-card" style="--card-color:var(--orange); --card-glow:rgba(255,140,0,0.1)">
+        <div class="stat-label">High Severity</div>
+        <div class="stat-value" style="color:var(--orange)">71</div>
+        <div class="stat-delta down">↓ 3 since 1h ago</div>
+      </div>
+      <div class="stat-card" style="--card-color:var(--accent); --card-glow:rgba(0,200,255,0.08)">
+        <div class="stat-label">Active Agents</div>
+        <div class="stat-value" style="color:var(--accent)">127</div>
+        <div class="stat-delta up">+2 new today</div>
+      </div>
+      <div class="stat-card" style="--card-color:var(--green); --card-glow:rgba(0,255,136,0.08)">
+        <div class="stat-label">Events / Min</div>
+        <div class="stat-value" style="color:var(--green)">4.8K</div>
+        <div class="stat-delta" style="color:var(--text-muted)">avg last 15m</div>
+      </div>
+      <div class="stat-card" style="--card-color:var(--yellow); --card-glow:rgba(255,215,0,0.08)">
+        <div class="stat-label">Vuln. Open</div>
+        <div class="stat-value" style="color:var(--yellow)">312</div>
+        <div class="stat-delta down">↑ 11 new today</div>
+      </div>
+    </div>
+
+    <!-- Top row: chart + alerts -->
+    <div class="grid-3">
+      <!-- Event timeline chart -->
+      <div class="panel">
+        <div class="panel-header">
+          <div class="panel-title">Event Volume — Last 24h</div>
+          <div class="panel-tag live">● LIVE</div>
+        </div>
+        <div class="panel-body">
+          <div class="chart-area">
+            <svg class="chart-svg" viewBox="0 0 600 160" preserveAspectRatio="none">
+              <defs>
+                <linearGradient id="chartGrad" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stop-color="#00c8ff" stop-opacity="0.25"/>
+                  <stop offset="100%" stop-color="#00c8ff" stop-opacity="0"/>
+                </linearGradient>
+                <linearGradient id="chartGrad2" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stop-color="#ff3c5e" stop-opacity="0.2"/>
+                  <stop offset="100%" stop-color="#ff3c5e" stop-opacity="0"/>
+                </linearGradient>
+              </defs>
+              <!-- Grid lines -->
+              <line x1="0" y1="40" x2="600" y2="40" stroke="#0e2033" stroke-width="1"/>
+              <line x1="0" y1="80" x2="600" y2="80" stroke="#0e2033" stroke-width="1"/>
+              <line x1="0" y1="120" x2="600" y2="120" stroke="#0e2033" stroke-width="1"/>
+              <!-- Area fill - total events -->
+              <path d="M0,140 L25,120 L50,100 L75,110 L100,90 L125,70 L150,80 L175,60 L200,40 L225,55 L250,45 L275,30 L300,50 L325,35 L350,60 L375,40 L400,50 L425,70 L450,55 L475,45 L500,60 L525,40 L550,55 L575,35 L600,50 L600,160 L0,160 Z" fill="url(#chartGrad)"/>
+              <!-- Line - total -->
+              <path d="M0,140 L25,120 L50,100 L75,110 L100,90 L125,70 L150,80 L175,60 L200,40 L225,55 L250,45 L275,30 L300,50 L325,35 L350,60 L375,40 L400,50 L425,70 L450,55 L475,45 L500,60 L525,40 L550,55 L575,35 L600,50" fill="none" stroke="#00c8ff" stroke-width="1.5"/>
+              <!-- Critical overlay -->
+              <path d="M0,155 L25,150 L50,145 L75,148 L100,140 L125,135 L150,145 L175,130 L200,120 L225,125 L250,130 L275,115 L300,125 L325,110 L350,130 L375,115 L400,120 L425,135 L450,125 L475,120 L500,130 L525,112 L550,125 L575,108 L600,118 L600,160 L0,160 Z" fill="url(#chartGrad2)"/>
+              <path d="M0,155 L25,150 L50,145 L75,148 L100,140 L125,135 L150,145 L175,130 L200,120 L225,125 L250,130 L275,115 L300,125 L325,110 L350,130 L375,115 L400,120 L425,135 L450,125 L475,120 L500,130 L525,112 L550,125 L575,108 L600,118" fill="none" stroke="#ff3c5e" stroke-width="1" stroke-dasharray="3,2"/>
+              <!-- X labels -->
+              <text x="0" y="158" fill="#2e4a60" font-family="Share Tech Mono" font-size="8">00:00</text>
+              <text x="100" y="158" fill="#2e4a60" font-family="Share Tech Mono" font-size="8">04:00</text>
+              <text x="200" y="158" fill="#2e4a60" font-family="Share Tech Mono" font-size="8">08:00</text>
+              <text x="300" y="158" fill="#2e4a60" font-family="Share Tech Mono" font-size="8">12:00</text>
+              <text x="400" y="158" fill="#2e4a60" font-family="Share Tech Mono" font-size="8">16:00</text>
+              <text x="500" y="158" fill="#2e4a60" font-family="Share Tech Mono" font-size="8">20:00</text>
+            </svg>
+          </div>
+          <div style="display:flex;gap:16px;margin-top:8px">
+            <div style="display:flex;align-items:center;gap:6px;font-family:var(--mono);font-size:10px;color:var(--text-muted)">
+              <div style="width:16px;height:2px;background:var(--accent)"></div> Total Events
+            </div>
+            <div style="display:flex;align-items:center;gap:6px;font-family:var(--mono);font-size:10px;color:var(--text-muted)">
+              <div style="width:16px;height:2px;background:var(--red);opacity:0.7"></div> Critical
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Alert breakdown donut -->
+      <div class="panel">
+        <div class="panel-header">
+          <div class="panel-title">Alert Severity</div>
+        </div>
+        <div class="donut-wrap">
+          <svg class="donut-svg" width="100" height="100" viewBox="0 0 100 100">
+            <!-- Background rings -->
+            <circle cx="50" cy="50" r="38" fill="none" stroke="#0e2033" stroke-width="14"/>
+            <!-- Segments -->
+            <circle cx="50" cy="50" r="38" fill="none" stroke="#ff3c5e" stroke-width="14"
+              stroke-dasharray="30 209" stroke-dashoffset="0" transform="rotate(-90 50 50)"/>
+            <circle cx="50" cy="50" r="38" fill="none" stroke="#ff8c00" stroke-width="14"
+              stroke-dasharray="55 209" stroke-dashoffset="-30" transform="rotate(-90 50 50)"/>
+            <circle cx="50" cy="50" r="38" fill="none" stroke="#ffd700" stroke-width="14"
+              stroke-dasharray="70 209" stroke-dashoffset="-85" transform="rotate(-90 50 50)"/>
+            <circle cx="50" cy="50" r="38" fill="none" stroke="#00c8ff" stroke-width="14"
+              stroke-dasharray="54 209" stroke-dashoffset="-155" transform="rotate(-90 50 50)"/>
+            <!-- Center -->
+            <text x="50" y="46" text-anchor="middle" font-family="Orbitron" font-size="13" font-weight="700" fill="white">152</text>
+            <text x="50" y="57" text-anchor="middle" font-family="Share Tech Mono" font-size="7" fill="#5a7a90">TOTAL</text>
+          </svg>
+          <div class="donut-legend">
+            <div class="legend-item">
+              <div class="legend-dot" style="background:var(--red)"></div>
+              <div class="legend-name">Critical</div>
+              <div class="legend-val" style="color:var(--red)">24</div>
+            </div>
+            <div class="legend-item">
+              <div class="legend-dot" style="background:var(--orange)"></div>
+              <div class="legend-name">High</div>
+              <div class="legend-val" style="color:var(--orange)">71</div>
+            </div>
+            <div class="legend-item">
+              <div class="legend-dot" style="background:var(--yellow)"></div>
+              <div class="legend-name">Medium</div>
+              <div class="legend-val" style="color:var(--yellow)">85</div>
+            </div>
+            <div class="legend-item">
+              <div class="legend-dot" style="background:var(--accent)"></div>
+              <div class="legend-name">Low</div>
+              <div class="legend-val" style="color:var(--accent)">72</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Middle row -->
+    <div class="grid-3" style="grid-template-columns:1.5fr 1fr">
+      <!-- Recent alerts table -->
+      <div class="panel">
+        <div class="panel-header">
+          <div class="panel-title">Recent Security Alerts</div>
+          <div class="panel-tag accent">WAZUH</div>
+        </div>
+        <div style="overflow-x:auto">
+          <table class="alert-table">
+            <thead>
+              <tr>
+                <th>SEV</th>
+                <th>Rule</th>
+                <th>Description</th>
+                <th>Agent</th>
+                <th>Time</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><span class="sev-badge sev-critical">● CRIT</span></td>
+                <td><span class="rule-id">#100210</span></td>
+                <td style="max-width:180px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">Rootkit detection: Hidden process found</td>
+                <td><span class="agent-name">WORKSTATION-44</span></td>
+                <td><span class="ts">14:32:01</span></td>
+              </tr>
+              <tr>
+                <td><span class="sev-badge sev-critical">● CRIT</span></td>
+                <td><span class="rule-id">#5501</span></td>
+                <td style="max-width:180px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">Multiple failed SSH login attempts</td>
+                <td><span class="agent-name">WEB-PROD-02</span></td>
+                <td><span class="ts">14:30:47</span></td>
+              </tr>
+              <tr>
+                <td><span class="sev-badge sev-high">● HIGH</span></td>
+                <td><span class="rule-id">#87700</span></td>
+                <td style="max-width:180px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">Lateral movement — SMB enumeration</td>
+                <td><span class="agent-name">SRV-INTERNAL-03</span></td>
+                <td><span class="ts">14:28:14</span></td>
+              </tr>
+              <tr>
+                <td><span class="sev-badge sev-high">● HIGH</span></td>
+                <td><span class="rule-id">#60712</span></td>
+                <td style="max-width:180px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">Suspicious PowerShell execution</td>
+                <td><span class="agent-name">WIN-DC-01</span></td>
+                <td><span class="ts">14:25:33</span></td>
+              </tr>
+              <tr>
+                <td><span class="sev-badge sev-medium">● MED</span></td>
+                <td><span class="rule-id">#31530</span></td>
+                <td style="max-width:180px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">New process spawned from browser</td>
+                <td><span class="agent-name">DESKTOP-08</span></td>
+                <td><span class="ts">14:21:09</span></td>
+              </tr>
+              <tr>
+                <td><span class="sev-badge sev-medium">● MED</span></td>
+                <td><span class="rule-id">#2501</span></td>
+                <td style="max-width:180px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">File integrity changed: /etc/passwd</td>
+                <td><span class="agent-name">LINUX-SRV-07</span></td>
+                <td><span class="ts">14:18:55</span></td>
+              </tr>
+              <tr>
+                <td><span class="sev-badge sev-low">● LOW</span></td>
+                <td><span class="rule-id">#11205</span></td>
+                <td style="max-width:180px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">User account created</td>
+                <td><span class="agent-name">AD-SRV-01</span></td>
+                <td><span class="ts">14:11:30</span></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Attack types -->
+      <div class="panel">
+        <div class="panel-header">
+          <div class="panel-title">Top Attack Types</div>
+        </div>
+        <div class="atk-row">
+          <div class="atk-item">
+            <div class="atk-name">Brute Force</div>
+            <div class="atk-track"><div class="atk-fill" style="width:88%;background:linear-gradient(to right,#991825,var(--red))"></div></div>
+            <div class="atk-count" style="color:var(--red)">1,247</div>
+          </div>
+          <div class="atk-item">
+            <div class="atk-name">Lateral Movement</div>
+            <div class="atk-track"><div class="atk-fill" style="width:62%;background:linear-gradient(to right,#7a4500,var(--orange))"></div></div>
+            <div class="atk-count" style="color:var(--orange)">312</div>
+          </div>
+          <div class="atk-item">
+            <div class="atk-name">Web Exploit</div>
+            <div class="atk-track"><div class="atk-fill" style="width:54%;background:linear-gradient(to right,#7a6200,var(--yellow))"></div></div>
+            <div class="atk-count" style="color:var(--yellow)">198</div>
+          </div>
+          <div class="atk-item">
+            <div class="atk-name">Malware</div>
+            <div class="atk-track"><div class="atk-fill" style="width:38%;background:linear-gradient(to right,#004a66,var(--accent))"></div></div>
+            <div class="atk-count" style="color:var(--accent)">87</div>
+          </div>
+          <div class="atk-item">
+            <div class="atk-name">Privilege Esc.</div>
+            <div class="atk-track"><div class="atk-fill" style="width:28%;background:linear-gradient(to right,#004a66,var(--accent))"></div></div>
+            <div class="atk-count" style="color:var(--accent)">43</div>
+          </div>
+          <div class="atk-item">
+            <div class="atk-name">Data Exfiltration</div>
+            <div class="atk-track"><div class="atk-fill" style="width:18%;background:linear-gradient(to right,#2e4a60,#5a7a90)"></div></div>
+            <div class="atk-count">22</div>
+          </div>
+          <div class="atk-item">
+            <div class="atk-name">Rootkit</div>
+            <div class="atk-track"><div class="atk-fill" style="width:10%;background:linear-gradient(to right,#991825,var(--red))"></div></div>
+            <div class="atk-count" style="color:var(--red)">9</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Bottom row: Agents + Compliance + Live Log -->
+    <div class="bottom-row">
+      <!-- Agents -->
+      <div class="panel">
+        <div class="panel-header">
+          <div class="panel-title">Agent Status</div>
+          <div class="panel-tag live">127 ONLINE</div>
+        </div>
+        <div style="padding:14px 16px">
+          <div class="agent-list">
+            <div class="agent-item">
+              <div class="agent-status-dot dot-online"></div>
+              <div class="agent-info">
+                <div class="agent-hostname">WEB-PROD-02</div>
+                <div class="agent-meta">linux · 10.0.1.22 · Ubuntu 22.04</div>
+              </div>
+              <div class="agent-alerts" style="color:var(--red)">18</div>
+            </div>
+            <div class="agent-item">
+              <div class="agent-status-dot dot-warning"></div>
+              <div class="agent-info">
+                <div class="agent-hostname">WORKSTATION-44</div>
+                <div class="agent-meta">windows · 10.0.2.44 · Win 11</div>
+              </div>
+              <div class="agent-alerts" style="color:var(--red)">11</div>
+            </div>
+            <div class="agent-item">
+              <div class="agent-status-dot dot-online"></div>
+              <div class="agent-info">
+                <div class="agent-hostname">WIN-DC-01</div>
+                <div class="agent-meta">windows · 10.0.0.1 · Server 2022</div>
+              </div>
+              <div class="agent-alerts" style="color:var(--orange)">7</div>
+            </div>
+            <div class="agent-item">
+              <div class="agent-status-dot dot-online"></div>
+              <div class="agent-info">
+                <div class="agent-hostname">DB-SERVER-01</div>
+                <div class="agent-meta">linux · 10.0.1.10 · CentOS 8</div>
+              </div>
+              <div class="agent-alerts" style="color:var(--yellow)">3</div>
+            </div>
+            <div class="agent-item">
+              <div class="agent-status-dot dot-offline"></div>
+              <div class="agent-info">
+                <div class="agent-hostname">BACKUP-SRV-02</div>
+                <div class="agent-meta" style="color:var(--red)">offline · last seen 04:12</div>
+              </div>
+              <div class="agent-alerts" style="color:var(--text-muted)">—</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Compliance Gauges -->
+      <div class="panel">
+        <div class="panel-header">
+          <div class="panel-title">Compliance Score</div>
+        </div>
+        <div style="padding:16px">
+          <div class="gauge-row">
+            <div class="gauge-item">
+              <div class="gauge-label">PCI DSS</div>
+              <div class="gauge-track">
+                <div class="gauge-fill" style="width:94%;background:linear-gradient(to right,#004a66,var(--accent));box-shadow:0 0 8px var(--accent)"></div>
+              </div>
+              <div class="gauge-val" style="color:var(--accent)">94%</div>
+            </div>
+            <div class="gauge-item">
+              <div class="gauge-label">HIPAA</div>
+              <div class="gauge-track">
+                <div class="gauge-fill" style="width:81%;background:linear-gradient(to right,#004a66,var(--accent));box-shadow:0 0 8px var(--accent)"></div>
+              </div>
+              <div class="gauge-val" style="color:var(--accent)">81%</div>
+            </div>
+            <div class="gauge-item">
+              <div class="gauge-label">GDPR</div>
+              <div class="gauge-track">
+                <div class="gauge-fill" style="width:76%;background:linear-gradient(to right,#7a6200,var(--yellow));box-shadow:0 0 8px var(--yellow)"></div>
+              </div>
+              <div class="gauge-val" style="color:var(--yellow)">76%</div>
+            </div>
+            <div class="gauge-item">
+              <div class="gauge-label">NIST CSF</div>
+              <div class="gauge-track">
+                <div class="gauge-fill" style="width:88%;background:linear-gradient(to right,#004a66,var(--accent));box-shadow:0 0 8px var(--accent)"></div>
+              </div>
+              <div class="gauge-val" style="color:var(--accent)">88%</div>
+            </div>
+            <div class="gauge-item">
+              <div class="gauge-label">SOC 2</div>
+              <div class="gauge-track">
+                <div class="gauge-fill" style="width:61%;background:linear-gradient(to right,#7a4500,var(--orange));box-shadow:0 0 8px var(--orange)"></div>
+              </div>
+              <div class="gauge-val" style="color:var(--orange)">61%</div>
+            </div>
+            <div class="gauge-item">
+              <div class="gauge-label">ISO 27001</div>
+              <div class="gauge-track">
+                <div class="gauge-fill" style="width:90%;background:linear-gradient(to right,#004a66,var(--accent));box-shadow:0 0 8px var(--accent)"></div>
+              </div>
+              <div class="gauge-val" style="color:var(--accent)">90%</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Live Log Terminal -->
+      <div class="panel">
+        <div class="panel-header">
+          <div class="panel-title">Live Event Stream</div>
+          <div class="panel-tag live">● STREAMING</div>
+        </div>
+        <div style="padding:12px">
+          <div class="terminal" id="logTerminal">
+            <div class="log-line"><span class="log-ts">14:32:01</span><span class="log-level ll-crit">[CRIT]</span><span class="log-msg">Rootkit: hidden PID 4821 on WORKSTATION-44</span></div>
+            <div class="log-line"><span class="log-ts">14:31:58</span><span class="log-level ll-warn">[HIGH]</span><span class="log-msg">SYN flood: 10.22.1.44 → WEB-PROD-02:443</span></div>
+            <div class="log-line"><span class="log-ts">14:31:45</span><span class="log-level ll-info">[INFO]</span><span class="log-msg">SSH session opened: admin@DB-SERVER-01</span></div>
+            <div class="log-line"><span class="log-ts">14:31:30</span><span class="log-level ll-crit">[CRIT]</span><span class="log-msg">Failed auth ×847: root@WEB-PROD-02</span></div>
+            <div class="log-line"><span class="log-ts">14:31:12</span><span class="log-level ll-warn">[HIGH]</span><span class="log-msg">Lateral: SMB enum 10.0.1.54→10.0.1.88</span></div>
+            <div class="log-line"><span class="log-ts">14:30:55</span><span class="log-level ll-ok">[OK]</span><span class="log-msg">FIM check passed: /etc/ssh/sshd_config</span></div>
+            <div class="log-line"><span class="log-ts">14:30:40</span><span class="log-level ll-warn">[HIGH]</span><span class="log-msg">PowerShell -enc detected on WIN-DC-01</span></div>
+            <div class="log-line"><span class="log-ts">14:30:22</span><span class="log-level ll-ok">[OK]</span><span class="log-msg">Agent DB-SERVER-01 reconnected</span></div>
+            <div class="log-line"><span class="log-ts">14:30:08</span><span class="log-level ll-info">[INFO]</span><span class="log-msg">Vuln scan: CVE-2024-1234 patched ×3</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<script>
+  // Live clock
+  function updateClock() {
+    const now = new Date();
+    const h = String(now.getUTCHours()).padStart(2,'0');
+    const m = String(now.getUTCMinutes()).padStart(2,'0');
+    const s = String(now.getUTCSeconds()).padStart(2,'0');
+    document.getElementById('clock').textContent = h+':'+m+':'+s;
+  }
+  setInterval(updateClock, 1000);
+  updateClock();
+
+  // Simulated live log
+  const logs = [
+    ['14:32:10','CRIT','Auth failure: administrator@AD-SRV-01 (x12)'],
+    ['14:32:14','INFO','New agent connected: LAPTOP-CEO-01'],
+    ['14:32:19','HIGH','Outbound conn on port 4444: DESKTOP-08'],
+    ['14:32:24','OK','FIM check passed: /var/www/html/index.php'],
+    ['14:32:29','HIGH','Scheduled task created: "Update_Svc" WIN-DC-01'],
+    ['14:32:34','INFO','User logon: john.doe @ WORKSTATION-12'],
+    ['14:32:39','CRIT','Exploit attempt: CVE-2021-44228 WEB-PROD-02'],
+    ['14:32:44','OK','Vulnerability patched: CVE-2024-5678'],
+    ['14:32:49','WARN','DNS beaconing detected: DESKTOP-03'],
+    ['14:32:54','HIGH','Registry run key modified: WIN-DC-01'],
+  ];
+
+  let li = 0;
+  const terminal = document.getElementById('logTerminal');
+
+  setInterval(() => {
+    const entry = logs[li % logs.length];
+    li++;
+    const colors = {CRIT:'ll-crit',HIGH:'ll-warn',INFO:'ll-info',OK:'ll-ok',WARN:'ll-warn'};
+    const line = document.createElement('div');
+    line.className = 'log-line';
+    line.innerHTML = `<span class="log-ts">${entry[0]}</span><span class="log-level ${colors[entry[1]]}">[${entry[1]}]</span><span class="log-msg">${entry[2]}</span>`;
+    terminal.appendChild(line);
+    terminal.scrollTop = terminal.scrollHeight;
+    if (terminal.children.length > 30) terminal.removeChild(terminal.firstChild);
+  }, 3200);
+</script>
+</body>
+</html>

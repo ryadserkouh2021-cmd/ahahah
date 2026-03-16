@@ -1,0 +1,641 @@
+/*
+ * ╔══════════════════════════════════════════════════════════════╗
+ * ║         SENTORIX — Custom Wazuh Theme by onlysec            ║
+ * ║         Version: 1.0.0 | Compatible: Wazuh 4.7+            ║
+ * ╚══════════════════════════════════════════════════════════════╝
+ *
+ * INSTALLATION:
+ *   Copy this file to your Wazuh Dashboard and reference it via
+ *   opensearch_dashboards.yml or inject it via the custom CSS setting.
+ *
+ * HOW TO APPLY:
+ *   1. Go to: Stack Management → Advanced Settings → Global Settings
+ *   2. Search for "Custom CSS"
+ *   3. Paste the entire contents of this file
+ *   4. Save and reload
+ *
+ *   OR for system-wide:
+ *   Place in /usr/share/wazuh-dashboard/plugins/wazuhCheck/public/
+ *   and import in the plugin's main SCSS file.
+ */
+
+/* ═══════════════════════════════════════════════════════════
+   ROOT VARIABLES
+═══════════════════════════════════════════════════════════ */
+:root {
+  --sentorix-void:         #040608;
+  --sentorix-deep:         #070c10;
+  --sentorix-panel:        #0a1018;
+  --sentorix-card:         #0d1520;
+  --sentorix-hover:        #111d2a;
+  --sentorix-border:       #0e2033;
+  --sentorix-border-hi:    #163045;
+  --sentorix-accent:       #00c8ff;
+  --sentorix-accent-dim:   #007aaa;
+  --sentorix-accent-glow:  rgba(0, 200, 255, 0.12);
+  --sentorix-green:        #00ff88;
+  --sentorix-red:          #ff3c5e;
+  --sentorix-orange:       #ff8c00;
+  --sentorix-yellow:       #ffd700;
+  --sentorix-text:         #c8dff0;
+  --sentorix-text-dim:     #5a7a90;
+  --sentorix-text-muted:   #2e4a60;
+  --sentorix-font-mono:    'Share Tech Mono', 'Courier New', monospace;
+  --sentorix-font-display: 'Orbitron', 'Rajdhani', sans-serif;
+  --sentorix-font-body:    'Rajdhani', 'Segoe UI', sans-serif;
+}
+
+/* ═══════════════════════════════════════════════════════════
+   GLOBAL BASE OVERRIDE
+═══════════════════════════════════════════════════════════ */
+body,
+.euiBody--headerIsFixed,
+.application {
+  background-color: var(--sentorix-void) !important;
+  color: var(--sentorix-text) !important;
+  font-family: var(--sentorix-font-body) !important;
+}
+
+/* Scanline effect */
+body::after {
+  content: '';
+  position: fixed;
+  inset: 0;
+  background: repeating-linear-gradient(
+    0deg,
+    transparent,
+    transparent 2px,
+    rgba(0, 0, 0, 0.04) 2px,
+    rgba(0, 0, 0, 0.04) 4px
+  );
+  pointer-events: none;
+  z-index: 9998;
+  opacity: 0.6;
+}
+
+/* ═══════════════════════════════════════════════════════════
+   HEADER / TOPBAR
+═══════════════════════════════════════════════════════════ */
+.euiHeader,
+.euiHeader--fixed,
+.euiHeader.euiHeader--dark {
+  background: var(--sentorix-deep) !important;
+  border-bottom: 1px solid var(--sentorix-border) !important;
+  box-shadow: 0 1px 20px rgba(0, 200, 255, 0.04) !important;
+}
+
+/* Hide default Wazuh logo text / replace area */
+.wz-menu-header-logo,
+.headerLogo,
+.euiHeaderLogo__text {
+  visibility: hidden !important;
+  position: relative;
+}
+
+/* Inject Sentorix brand name */
+.wz-menu-header-logo::before,
+.headerLogo::before {
+  content: 'SENTORIX';
+  visibility: visible;
+  font-family: var(--sentorix-font-display) !important;
+  font-size: 14px !important;
+  font-weight: 900 !important;
+  letter-spacing: 4px !important;
+  color: #fff !important;
+  text-shadow: 0 0 15px var(--sentorix-accent), 0 0 30px rgba(0,200,255,0.3) !important;
+  position: absolute;
+  left: 0; top: 50%;
+  transform: translateY(-50%);
+}
+
+/* Sub-label */
+.wz-menu-header-logo::after,
+.headerLogo::after {
+  content: 'BY ONLYSEC';
+  visibility: visible;
+  font-family: var(--sentorix-font-mono) !important;
+  font-size: 7px !important;
+  letter-spacing: 3px !important;
+  color: var(--sentorix-accent-dim) !important;
+  position: absolute;
+  left: 0; top: calc(50% + 12px);
+}
+
+/* Header links / nav items */
+.euiHeaderLinks,
+.euiHeaderSectionItem {
+  gap: 2px !important;
+}
+
+.euiHeaderLink,
+.euiHeaderLinks__link {
+  color: var(--sentorix-text-dim) !important;
+  font-family: var(--sentorix-font-body) !important;
+  font-size: 13px !important;
+  letter-spacing: 0.5px !important;
+  padding: 4px 10px !important;
+  border-radius: 3px !important;
+  transition: all 0.2s !important;
+}
+
+.euiHeaderLink:hover,
+.euiHeaderLinks__link:hover {
+  background: var(--sentorix-accent-glow) !important;
+  color: var(--sentorix-accent) !important;
+}
+
+/* ═══════════════════════════════════════════════════════════
+   SIDEBAR / NAVIGATION
+═══════════════════════════════════════════════════════════ */
+.euiNav,
+.euiNavDrawer,
+.euiNavDrawer__content,
+nav[class*="sidenav"],
+.wz-menu,
+[class*="sideNav"],
+.wzMenuWrapper {
+  background: var(--sentorix-deep) !important;
+  border-right: 1px solid var(--sentorix-border) !important;
+}
+
+/* Nav items */
+.euiNavDrawerGroup__item,
+.euiNavDrawerGroup__itemButton,
+.euiListGroupItem,
+.euiListGroupItem__button {
+  color: var(--sentorix-text-dim) !important;
+  font-family: var(--sentorix-font-body) !important;
+  font-size: 13px !important;
+  letter-spacing: 0.4px !important;
+  border-radius: 3px !important;
+  transition: all 0.2s !important;
+  border-left: 2px solid transparent !important;
+}
+
+.euiNavDrawerGroup__itemButton:hover,
+.euiListGroupItem__button:hover {
+  background: var(--sentorix-accent-glow) !important;
+  color: var(--sentorix-text) !important;
+  border-left-color: var(--sentorix-accent-dim) !important;
+}
+
+.euiNavDrawerGroup__itemButton.euiNavDrawerGroup__itemButton--isSelected,
+.euiListGroupItem--isActive .euiListGroupItem__button {
+  background: var(--sentorix-accent-glow) !important;
+  color: var(--sentorix-accent) !important;
+  border-left-color: var(--sentorix-accent) !important;
+  font-weight: 600 !important;
+}
+
+/* Section headings in sidebar */
+.euiNavDrawerGroup__title,
+.euiListGroupItem.euiListGroupItem--isSubdued {
+  font-family: var(--sentorix-font-mono) !important;
+  font-size: 9px !important;
+  letter-spacing: 2px !important;
+  color: var(--sentorix-text-muted) !important;
+  text-transform: uppercase !important;
+  padding-top: 12px !important;
+}
+
+/* ═══════════════════════════════════════════════════════════
+   CONTENT PANELS / CARDS
+═══════════════════════════════════════════════════════════ */
+.euiPanel,
+.euiCard,
+.euiPageBody__panel,
+.euiSplitPanel,
+.euiSplitPanel__inner {
+  background: var(--sentorix-card) !important;
+  border: 1px solid var(--sentorix-border) !important;
+  border-radius: 4px !important;
+  box-shadow: none !important;
+}
+
+.euiPanel:hover {
+  border-color: var(--sentorix-border-hi) !important;
+}
+
+/* Panel header */
+.euiAccordion__button,
+.euiPanel > .euiFlyoutHeader,
+.euiFlexGroup.euiFlexGroup--gutterNone + .euiPanel {
+  background: var(--sentorix-panel) !important;
+  border-bottom: 1px solid var(--sentorix-border) !important;
+}
+
+/* ═══════════════════════════════════════════════════════════
+   TYPOGRAPHY
+═══════════════════════════════════════════════════════════ */
+h1, h2, h3, h4, h5, h6,
+.euiTitle,
+.euiTitle--xxxsmall,
+.euiTitle--xxsmall,
+.euiTitle--xsmall,
+.euiTitle--small,
+.euiTitle--medium,
+.euiTitle--large,
+.euiTitle--xlarge {
+  font-family: var(--sentorix-font-display) !important;
+  color: var(--sentorix-text) !important;
+  letter-spacing: 1.5px !important;
+}
+
+p, span, div, label,
+.euiText, .euiText p,
+.euiFormLabel {
+  font-family: var(--sentorix-font-body) !important;
+  color: var(--sentorix-text-dim) !important;
+}
+
+code, pre,
+.euiCode, .euiCodeBlock,
+.euiBadge[class*="rule"],
+.euiTableCellContent__text[class*="id"] {
+  font-family: var(--sentorix-font-mono) !important;
+  background: rgba(0, 200, 255, 0.05) !important;
+  color: var(--sentorix-accent) !important;
+  border: 1px solid rgba(0, 200, 255, 0.15) !important;
+  border-radius: 2px !important;
+}
+
+/* ═══════════════════════════════════════════════════════════
+   TABLES
+═══════════════════════════════════════════════════════════ */
+.euiTable {
+  background: transparent !important;
+}
+
+.euiTableHeader,
+.euiTableRow--isClickable.euiTableRow:first-child {
+  background: var(--sentorix-panel) !important;
+}
+
+.euiTableHeaderCell {
+  font-family: var(--sentorix-font-mono) !important;
+  font-size: 9px !important;
+  letter-spacing: 1.5px !important;
+  color: var(--sentorix-text-muted) !important;
+  text-transform: uppercase !important;
+  border-bottom: 1px solid var(--sentorix-border) !important;
+}
+
+.euiTableRowCell {
+  border-bottom: 1px solid rgba(14, 32, 51, 0.5) !important;
+  color: var(--sentorix-text-dim) !important;
+  font-size: 12px !important;
+}
+
+.euiTableRow:hover .euiTableRowCell {
+  background: var(--sentorix-hover) !important;
+}
+
+.euiTableRow--isClickable:focus,
+.euiTableRow--isClickable:focus-within {
+  background: var(--sentorix-hover) !important;
+  outline: none !important;
+}
+
+/* ═══════════════════════════════════════════════════════════
+   BADGES / SEVERITY INDICATORS
+═══════════════════════════════════════════════════════════ */
+/* Override EUI badge colors for severity */
+.euiBadge {
+  font-family: var(--sentorix-font-mono) !important;
+  font-size: 9px !important;
+  letter-spacing: 1px !important;
+  border-radius: 2px !important;
+  font-weight: bold !important;
+}
+
+/* Critical = red */
+.euiBadge[style*="background: rgb(189, 39, 30)"],
+.euiBadge[style*="background-color: #BD271E"],
+.euiBadge--danger,
+.euiBadge.euiBadge--critical {
+  background: rgba(255, 60, 94, 0.15) !important;
+  color: var(--sentorix-red) !important;
+  border: 1px solid rgba(255, 60, 94, 0.3) !important;
+}
+
+/* High = orange */
+.euiBadge--warning {
+  background: rgba(255, 140, 0, 0.15) !important;
+  color: var(--sentorix-orange) !important;
+  border: 1px solid rgba(255, 140, 0, 0.3) !important;
+}
+
+/* Medium = yellow */
+.euiBadge--accent {
+  background: rgba(255, 215, 0, 0.1) !important;
+  color: var(--sentorix-yellow) !important;
+  border: 1px solid rgba(255, 215, 0, 0.25) !important;
+}
+
+/* Low / info = accent blue */
+.euiBadge--primary,
+.euiBadge--default {
+  background: rgba(0, 200, 255, 0.1) !important;
+  color: var(--sentorix-accent) !important;
+  border: 1px solid rgba(0, 200, 255, 0.2) !important;
+}
+
+/* ═══════════════════════════════════════════════════════════
+   BUTTONS
+═══════════════════════════════════════════════════════════ */
+.euiButton--primary,
+.euiButton.euiButton--primary {
+  background: var(--sentorix-accent-dim) !important;
+  color: #fff !important;
+  border: 1px solid var(--sentorix-accent) !important;
+  font-family: var(--sentorix-font-body) !important;
+  letter-spacing: 1px !important;
+  border-radius: 3px !important;
+  box-shadow: 0 0 12px rgba(0, 200, 255, 0.2) !important;
+  transition: all 0.2s !important;
+}
+
+.euiButton--primary:hover {
+  background: var(--sentorix-accent) !important;
+  box-shadow: 0 0 20px rgba(0, 200, 255, 0.4) !important;
+  transform: translateY(-1px) !important;
+}
+
+.euiButton--empty,
+.euiButtonEmpty {
+  color: var(--sentorix-accent-dim) !important;
+  font-family: var(--sentorix-font-body) !important;
+  letter-spacing: 0.5px !important;
+}
+
+.euiButton--empty:hover,
+.euiButtonEmpty:hover {
+  color: var(--sentorix-accent) !important;
+  background: var(--sentorix-accent-glow) !important;
+}
+
+/* ═══════════════════════════════════════════════════════════
+   FORM ELEMENTS
+═══════════════════════════════════════════════════════════ */
+.euiFieldText,
+.euiFieldSearch,
+.euiFieldNumber,
+.euiSelect,
+.euiTextArea,
+.euiComboBox__input input {
+  background: var(--sentorix-panel) !important;
+  border: 1px solid var(--sentorix-border) !important;
+  color: var(--sentorix-text) !important;
+  border-radius: 3px !important;
+  font-family: var(--sentorix-font-mono) !important;
+  font-size: 12px !important;
+  transition: all 0.2s !important;
+}
+
+.euiFieldText:focus,
+.euiFieldSearch:focus,
+.euiFieldNumber:focus,
+.euiSelect:focus,
+.euiTextArea:focus {
+  border-color: var(--sentorix-accent) !important;
+  box-shadow: 0 0 0 1px var(--sentorix-accent), 0 0 10px rgba(0, 200, 255, 0.15) !important;
+  background: var(--sentorix-card) !important;
+}
+
+.euiFormLabel {
+  font-family: var(--sentorix-font-mono) !important;
+  font-size: 10px !important;
+  letter-spacing: 1.5px !important;
+  color: var(--sentorix-text-muted) !important;
+  text-transform: uppercase !important;
+}
+
+/* ═══════════════════════════════════════════════════════════
+   TABS
+═══════════════════════════════════════════════════════════ */
+.euiTab {
+  background: transparent !important;
+  border-bottom: 2px solid transparent !important;
+  color: var(--sentorix-text-dim) !important;
+  font-family: var(--sentorix-font-body) !important;
+  letter-spacing: 0.5px !important;
+  transition: all 0.2s !important;
+}
+
+.euiTab:hover {
+  color: var(--sentorix-text) !important;
+  background: var(--sentorix-accent-glow) !important;
+}
+
+.euiTab.euiTab-isSelected,
+.euiTab--selected {
+  color: var(--sentorix-accent) !important;
+  border-bottom-color: var(--sentorix-accent) !important;
+  font-weight: 600 !important;
+}
+
+.euiTabs {
+  border-bottom: 1px solid var(--sentorix-border) !important;
+}
+
+/* ═══════════════════════════════════════════════════════════
+   MODALS / FLYOUTS
+═══════════════════════════════════════════════════════════ */
+.euiModal,
+.euiFlyout {
+  background: var(--sentorix-card) !important;
+  border: 1px solid var(--sentorix-border-hi) !important;
+  box-shadow: 0 0 40px rgba(0, 0, 0, 0.8), 0 0 1px var(--sentorix-accent) !important;
+}
+
+.euiModal__header,
+.euiFlyoutHeader {
+  background: var(--sentorix-panel) !important;
+  border-bottom: 1px solid var(--sentorix-border) !important;
+}
+
+.euiModal__footer,
+.euiFlyoutFooter {
+  background: var(--sentorix-panel) !important;
+  border-top: 1px solid var(--sentorix-border) !important;
+}
+
+/* Overlay */
+.euiOverlayMask {
+  background: rgba(2, 5, 8, 0.85) !important;
+  backdrop-filter: blur(4px) !important;
+}
+
+/* ═══════════════════════════════════════════════════════════
+   TOOLTIPS
+═══════════════════════════════════════════════════════════ */
+.euiToolTip {
+  background: var(--sentorix-panel) !important;
+  border: 1px solid var(--sentorix-border-hi) !important;
+  color: var(--sentorix-text) !important;
+  font-family: var(--sentorix-font-mono) !important;
+  font-size: 11px !important;
+  box-shadow: 0 0 15px rgba(0, 0, 0, 0.5) !important;
+}
+
+.euiToolTipAnchor {
+  border-color: var(--sentorix-border-hi) !important;
+}
+
+/* ═══════════════════════════════════════════════════════════
+   PAGINATION
+═══════════════════════════════════════════════════════════ */
+.euiPaginationButton {
+  background: var(--sentorix-panel) !important;
+  color: var(--sentorix-text-dim) !important;
+  border: 1px solid var(--sentorix-border) !important;
+  font-family: var(--sentorix-font-mono) !important;
+  border-radius: 3px !important;
+}
+
+.euiPaginationButton:hover {
+  background: var(--sentorix-hover) !important;
+  border-color: var(--sentorix-accent-dim) !important;
+  color: var(--sentorix-accent) !important;
+}
+
+.euiPaginationButton-isActive {
+  background: var(--sentorix-accent-glow) !important;
+  border-color: var(--sentorix-accent) !important;
+  color: var(--sentorix-accent) !important;
+}
+
+/* ═══════════════════════════════════════════════════════════
+   CHARTS / VISUALIZATIONS (Kibana/OSD charts)
+═══════════════════════════════════════════════════════════ */
+/* Chart container backgrounds */
+.visChart,
+.visWrapper,
+.vis-editor,
+.vis-editor-content {
+  background: var(--sentorix-card) !important;
+}
+
+/* Legend text */
+.visLegend__item,
+.visLegendItem__label {
+  color: var(--sentorix-text-dim) !important;
+  font-family: var(--sentorix-font-mono) !important;
+  font-size: 11px !important;
+}
+
+/* ═══════════════════════════════════════════════════════════
+   SEARCH BAR / QUERY BAR
+═══════════════════════════════════════════════════════════ */
+.globalQueryBar,
+.kbnQueryBar,
+.osdQueryBar {
+  background: var(--sentorix-panel) !important;
+  border: 1px solid var(--sentorix-border) !important;
+  border-radius: 4px !important;
+}
+
+.globalQueryBar:focus-within,
+.osdQueryBar:focus-within {
+  border-color: var(--sentorix-accent) !important;
+  box-shadow: 0 0 0 1px var(--sentorix-accent), 0 0 15px rgba(0, 200, 255, 0.1) !important;
+}
+
+/* ═══════════════════════════════════════════════════════════
+   DATE PICKER / TIME FILTER
+═══════════════════════════════════════════════════════════ */
+.euiDatePickerRange,
+.superDatePickerToggleQuickMenuButton,
+.superDatePicker {
+  background: var(--sentorix-panel) !important;
+  border-color: var(--sentorix-border) !important;
+  color: var(--sentorix-text) !important;
+  font-family: var(--sentorix-font-mono) !important;
+}
+
+/* ═══════════════════════════════════════════════════════════
+   PROGRESS BARS
+═══════════════════════════════════════════════════════════ */
+.euiProgress {
+  background: var(--sentorix-border) !important;
+  border-radius: 2px !important;
+}
+
+.euiProgress__value {
+  background: linear-gradient(to right, var(--sentorix-accent-dim), var(--sentorix-accent)) !important;
+  box-shadow: 0 0 8px rgba(0, 200, 255, 0.3) !important;
+}
+
+/* ═══════════════════════════════════════════════════════════
+   STAT NUMBERS (Wazuh specific stat panels)
+═══════════════════════════════════════════════════════════ */
+.wz-stat-card-number,
+[class*="statNumber"],
+[class*="StatNumber"] {
+  font-family: var(--sentorix-font-display) !important;
+  color: var(--sentorix-accent) !important;
+  letter-spacing: 1px !important;
+}
+
+/* Wazuh level badges (alert level 1-15) */
+[class*="level-15"], [class*="level-14"] { color: var(--sentorix-red) !important; }
+[class*="level-13"], [class*="level-12"] { color: var(--sentorix-orange) !important; }
+[class*="level-11"], [class*="level-10"] { color: var(--sentorix-yellow) !important; }
+[class*="level-9"],  [class*="level-8"]  { color: var(--sentorix-accent) !important; }
+
+/* ═══════════════════════════════════════════════════════════
+   SCROLLBARS
+═══════════════════════════════════════════════════════════ */
+::-webkit-scrollbar { width: 4px; height: 4px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb {
+  background: var(--sentorix-border-hi);
+  border-radius: 2px;
+}
+::-webkit-scrollbar-thumb:hover { background: var(--sentorix-accent-dim); }
+
+/* ═══════════════════════════════════════════════════════════
+   LOADING SPINNER
+═══════════════════════════════════════════════════════════ */
+.euiLoadingSpinner {
+  border-color: var(--sentorix-border-hi) var(--sentorix-border-hi) var(--sentorix-accent-dim) var(--sentorix-accent) !important;
+}
+
+/* ═══════════════════════════════════════════════════════════
+   ANIMATIONS
+═══════════════════════════════════════════════════════════ */
+@keyframes sentorix-glow-pulse {
+  0%, 100% { box-shadow: 0 0 5px rgba(0, 200, 255, 0.2); }
+  50% { box-shadow: 0 0 15px rgba(0, 200, 255, 0.5); }
+}
+
+/* Accent glow on critical elements */
+.euiBadge--danger,
+.euiBadge.euiBadge--critical {
+  animation: sentorix-glow-pulse 2s ease infinite !important;
+}
+
+/* ═══════════════════════════════════════════════════════════
+   FOOTER / BOTTOM BAR
+═══════════════════════════════════════════════════════════ */
+.euiBottomBar {
+  background: var(--sentorix-deep) !important;
+  border-top: 1px solid var(--sentorix-border) !important;
+}
+
+/* ═══════════════════════════════════════════════════════════
+   RESPONSIVE — MOBILE ADJUSTMENTS
+═══════════════════════════════════════════════════════════ */
+@media (max-width: 768px) {
+  .euiNavDrawer {
+    width: 200px !important;
+  }
+  .euiTitle {
+    font-size: 12px !important;
+    letter-spacing: 1px !important;
+  }
+}
+
+/* ═══════════════════════════════════════════════════════════
+   END OF SENTORIX THEME — v1.0.0 by onlysec
+═══════════════════════════════════════════════════════════ */
